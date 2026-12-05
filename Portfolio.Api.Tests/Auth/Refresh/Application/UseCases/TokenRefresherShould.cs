@@ -65,7 +65,7 @@ public class TokenRefresherShould
             tokens =>
             {
                 tokens.GetAccessToken().ShouldBe(NewAccessTokenValue);
-                tokens.GetRefreshToken().ShouldBe(NewRefreshTokenValue);
+                tokens.GetRefreshTokenModel().ToString().ShouldBe(NewRefreshTokenValue);
                 _refreshTokenFinder.Received(1).Find(
                     Arg.Is<RefreshTokenHash>(hash => hash.ToString() == CurrentTokenHashValue)
                 );

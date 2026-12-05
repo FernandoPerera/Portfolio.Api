@@ -14,7 +14,7 @@ public class RateLimitingShould
 
         var responses = await SendRequests(
             RateLimitedApiFactory.PermitLimit + 1,
-            () => client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = "unknown" })
+            () => client.PostAsync("v1/auth/refresh", null)
         );
 
         responses[..RateLimitedApiFactory.PermitLimit].ShouldAllBe(status => status == HttpStatusCode.Unauthorized);

@@ -1,7 +1,8 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Portfolio.Api.Auth.Logout.Application.UseCases;
 using Portfolio.Api.Auth.Logout.Infrastructure.Controllers;
-using Portfolio.Api.Auth.Logout.Infrastructure.Dtos;
+using Portfolio.Api.Auth.Shared.Infrastructure.Options;
 using Portfolio.Api.Auth.Shared.Infrastructure.Adapters;
 using Portfolio.Api.Shared.Infrastructure.Data;
 using Portfolio.Api.Tests.Auth.Shared.Domain.Builders;
@@ -30,8 +31,20 @@ public class AuthLogoutControllerShould : IDisposable
             new EntityFrameworkRefreshTokenFinderAdapter(_appDbContext),
             new EntityFrameworkRefreshTokenRevokerAdapter(_appDbContext)
         );
-        _controller = new AuthLogoutController(closer, ProblemDetailsMapperBuilder.Build());
+        _controller = new AuthLogoutController(
+            closer,
+            new HttpOnlyRefreshTokenCookie(new RefreshCookieOptions(), new JwtOptions()),
+            ProblemDetailsMapperBuilder.Build()
+        )
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
+        };
     }
+
+    private void SendCookie(string refreshToken) =>
+        _controller.Request.Headers.Cookie = $"{HttpOnlyRefreshTokenCookie.Name}={refreshToken}";
+
+    private string CookieWritten() => _controller.Response.Headers.SetCookie.ToString();
 
     [Fact]
     public async Task CloseTheSessionOfTheOwner()
@@ -44,9 +57,12 @@ public class AuthLogoutControllerShould : IDisposable
         _appDbContext.RefreshTokens.Add(RefreshTokenEntityBuilder.Build(otherOwner, OtherOwner));
         await _appDbContext.SaveChangesAsync();
 
-        var response = await _controller.Logout(new LogoutRequest(current.ToString()));
+        SendCookie(current.ToString());
+
+        var response = await _controller.Logout();
 
         response.ShouldBeOfType<NoContentResult>();
+        CookieWritten().ShouldStartWith($"{HttpOnlyRefreshTokenCookie.Name}=;");
         _appDbContext.RefreshTokens.Select(token => token.Owner).ToList().ShouldBe([OtherOwner]);
     }
 
@@ -57,10 +73,21 @@ public class AuthLogoutControllerShould : IDisposable
         _appDbContext.RefreshTokens.Add(RefreshTokenEntityBuilder.Build(other, OtherOwner));
         await _appDbContext.SaveChangesAsync();
 
-        var response = await _controller.Logout(new LogoutRequest("unknown"));
+        SendCookie("unknown");
+
+        var response = await _controller.Logout();
 
         response.ShouldBeOfType<NoContentResult>();
         _appDbContext.RefreshTokens.Count().ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task SucceedWhenThereIsNoCookie()
+    {
+        var response = await _controller.Logout();
+
+        response.ShouldBeOfType<NoContentResult>();
+        CookieWritten().ShouldStartWith($"{HttpOnlyRefreshTokenCookie.Name}=;");
     }
 
     public void Dispose()

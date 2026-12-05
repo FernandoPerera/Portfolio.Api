@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Portfolio.Api.Auth.Shared.Domain.Ports;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Portfolio.Api.Auth.Shared.Infrastructure.Adapters;
 using Portfolio.Api.Auth.Shared.Infrastructure.Dtos;
 using Shouldly;
 
@@ -62,27 +64,25 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
     }
 
     [Fact]
-    public async Task RotateTheRefreshToken()
+    public async Task RotateTheRefreshTokenThroughTheCookie()
     {
-        var tokens = await Login();
+        var refreshToken = await OpenSession();
 
-        var response = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = tokens.RefreshToken });
+        var response = await Post("v1/auth/refresh", refreshToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var refreshed = (await response.Content.ReadFromJsonAsync<TokensResponse>())!;
-        refreshed.RefreshToken.ShouldNotBe(tokens.RefreshToken);
-        refreshed.AccessToken.ShouldNotBeNullOrWhiteSpace();
+        RefreshTokenOf(response).ShouldNotBe(refreshToken);
+        (await response.Content.ReadFromJsonAsync<AccessTokenResponse>())!.AccessToken.ShouldNotBeNullOrWhiteSpace();
     }
 
     [Fact]
     public async Task RevokeTheSessionWhenARefreshTokenIsReused()
     {
-        var tokens = await Login();
-        var rotated = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = tokens.RefreshToken });
-        var latest = (await rotated.Content.ReadFromJsonAsync<TokensResponse>())!;
+        var refreshToken = await OpenSession();
+        var latest = RefreshTokenOf(await Post("v1/auth/refresh", refreshToken));
 
-        var reuse = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = tokens.RefreshToken });
-        var afterReuse = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = latest.RefreshToken });
+        var reuse = await Post("v1/auth/refresh", refreshToken);
+        var afterReuse = await Post("v1/auth/refresh", latest);
 
         reuse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         afterReuse.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -91,24 +91,37 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
     [Fact]
     public async Task RejectRefreshingAfterLogout()
     {
-        var tokens = await Login();
-        var logout = await _client.PostAsJsonAsync("v1/auth/logout", new { refreshToken = tokens.RefreshToken });
+        var refreshToken = await OpenSession();
+        var logout = await Post("v1/auth/logout", refreshToken);
 
-        var response = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = tokens.RefreshToken });
+        var response = await Post("v1/auth/refresh", refreshToken);
 
         logout.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
-    [Fact]
-    public async Task AcceptLogoutWithAnUnknownRefreshToken()
+    [Theory]
+    [InlineData("v1/auth/refresh", HttpStatusCode.Unauthorized)]
+    [InlineData("v1/auth/logout", HttpStatusCode.NoContent)]
+    public async Task AnswerARequestWithoutACookie(string path, HttpStatusCode expected)
     {
-        var response = await _client.PostAsJsonAsync("v1/auth/logout", new { refreshToken = "unknown" });
+        var response = await _client.PostAsync(path, null);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        response.StatusCode.ShouldBe(expected);
     }
 
-    private async Task<TokensResponse> Login()
+    private Task<HttpResponseMessage> Post(string path, string refreshToken)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path);
+        request.Headers.Add("Cookie", $"{HttpOnlyRefreshTokenCookie.Name}={refreshToken}");
+
+        return factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false }).SendAsync(request);
+    }
+
+    private static string RefreshTokenOf(HttpResponseMessage response) =>
+        Uri.UnescapeDataString(response.Headers.GetValues("Set-Cookie").Single().Split(';')[0].Split('=', 2)[1]);
+
+    private async Task<string> OpenSession()
     {
         using var scope = factory.Services.CreateScope();
         var refreshToken = scope.ServiceProvider.GetRequiredService<IRefreshTokenIssuer>().Issue()
@@ -117,10 +130,6 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
             .IfLeft(error => throw new Exception("Error reading the owner, error: " + error.Message));
         await scope.ServiceProvider.GetRequiredService<IRefreshTokenSaverRepository>().Save(refreshToken, owner);
 
-        var response = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = refreshToken.ToString() });
-
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-
-        return (await response.Content.ReadFromJsonAsync<TokensResponse>())!;
+        return refreshToken.ToString();
     }
 }
