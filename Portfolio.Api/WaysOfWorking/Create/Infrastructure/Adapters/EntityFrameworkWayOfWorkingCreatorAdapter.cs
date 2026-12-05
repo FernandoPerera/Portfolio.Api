@@ -31,7 +31,6 @@ public class EntityFrameworkWayOfWorkingCreatorAdapter(
                         WayId = wayId,
                         LanguageCode = translation.GetLanguageCode(),
                         Label = translation.GetLabel(),
-                        Caption = translation.GetCaption(),
                         Title = translation.GetTitle(),
                         Description = translation.GetDescription(),
                         Points = translation.GetPoints()

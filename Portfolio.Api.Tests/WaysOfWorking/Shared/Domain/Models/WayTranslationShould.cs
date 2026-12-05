@@ -10,7 +10,6 @@ public class WayTranslationShould
     {
         const string givenLanguageCode = "es";
         const string givenLabel = "Claro";
-        const string givenCaption = "Sin jerga";
         const string givenTitle = "Te lo explico sin jerga";
         const string givenDescription = "Antes de escribir una línea hablamos de lo que necesitas.";
         var givenPoints = new List<string> { "Una charla corta", "Un resumen escrito" };
@@ -18,7 +17,6 @@ public class WayTranslationShould
         WayTranslation.Create(
                 givenLanguageCode,
                 givenLabel,
-                givenCaption,
                 givenTitle,
                 givenDescription,
                 givenPoints
@@ -28,7 +26,6 @@ public class WayTranslationShould
                 {
                     translation.GetLanguageCode().ShouldBe(givenLanguageCode);
                     translation.GetLabel().ShouldBe(givenLabel);
-                    translation.GetCaption().ShouldBe(givenCaption);
                     translation.GetTitle().ShouldBe(givenTitle);
                     translation.GetDescription().ShouldBe(givenDescription);
                     translation.GetPoints().ShouldBe(givenPoints);

@@ -72,7 +72,6 @@ public class WayOfWorkingFinderControllerShould
             .Select(translation => new WayTranslationResponse(
                 translation.GetLanguageCode(),
                 translation.GetLabel(),
-                translation.GetCaption(),
                 translation.GetTitle(),
                 translation.GetDescription(),
                 translation.GetPoints()

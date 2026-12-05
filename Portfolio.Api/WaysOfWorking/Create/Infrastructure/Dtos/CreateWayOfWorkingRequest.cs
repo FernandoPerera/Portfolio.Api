@@ -8,7 +8,6 @@ public record CreateWayOfWorkingRequest(
 public record WayTranslationRequest(
     string LanguageCode,
     string Label,
-    string Caption,
     string Title,
     string Description,
     List<string> Points

@@ -20,7 +20,7 @@ public class WayTranslationUpdaterController(
     /// Edits a way of working in one language.
     /// </summary>
     /// <remarks>
-    /// Changes only the fields that are sent: the label, caption, title, description and points of the
+    /// Changes only the fields that are sent: the label, title, description and points of the
     /// translation in the language of the address. The way of working must already have a translation in
     /// that language; add it first if it does not. Only the owner can do it.
     /// </remarks>
@@ -48,7 +48,6 @@ public class WayTranslationUpdaterController(
                     id,
                     languageCode,
                     request.Label,
-                    request.Caption,
                     request.Title,
                     request.Description,
                     request.Points

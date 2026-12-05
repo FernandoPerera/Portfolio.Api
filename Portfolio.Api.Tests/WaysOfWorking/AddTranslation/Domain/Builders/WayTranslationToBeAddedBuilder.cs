@@ -9,7 +9,6 @@ public abstract class WayTranslationToBeAddedBuilder
         Guid? wayId = null,
         string languageCode = "en",
         string label = "Clear",
-        string caption = "No jargon",
         string title = "I explain it without jargon",
         string description = "Before writing a line we talk in plain words.",
         List<string>? points = null
@@ -17,7 +16,7 @@ public abstract class WayTranslationToBeAddedBuilder
     {
         return WayToBeAdded.Create(
                 wayId ?? Guid.NewGuid(),
-                WayTranslationInputBuilder.Build(languageCode, label, caption, title, description, points)
+                WayTranslationInputBuilder.Build(languageCode, label, title, description, points)
             )
             .IfLeft(error => throw new Exception("Error in WayTranslationToBeAddedBuilder, error: " + error.Message));
     }

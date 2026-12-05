@@ -23,7 +23,6 @@ public class WayOfWorkingCreator(
                     .Select(translation => new WayTranslationInput(
                         translation.LanguageCode,
                         translation.Label,
-                        translation.Caption,
                         translation.Title,
                         translation.Description,
                         translation.Points

@@ -29,7 +29,6 @@ public class WayAdder(
                 new WayTranslationInput(
                     wayAdderInfo.LanguageCode,
                     wayAdderInfo.Label,
-                    wayAdderInfo.Caption,
                     wayAdderInfo.Title,
                     wayAdderInfo.Description,
                     wayAdderInfo.Points

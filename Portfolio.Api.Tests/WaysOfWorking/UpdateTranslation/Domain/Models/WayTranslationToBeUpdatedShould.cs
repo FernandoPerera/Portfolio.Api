@@ -16,19 +16,18 @@ public class WayTranslationToBeUpdatedShould
             _wayId,
             translations:
             [
-                WayTranslationBuilder.Build("es", "Claro", "Sin jerga", "Te lo explico", "Descripción", ["Una charla"]),
+                WayTranslationBuilder.Build("es", "Claro", "Te lo explico", "Descripción", ["Una charla"]),
                 WayTranslationBuilder.Build("en", "Clear")
             ]
         );
 
-        WayTranslationToBeUpdated.Create(current, "ES", "Claro y simple", null, null, "Nueva descripción", ["Una charla", "Un resumen"])
+        WayTranslationToBeUpdated.Create(current, "ES", "Claro y simple", null, "Nueva descripción", ["Una charla", "Un resumen"])
             .Match(
                 translation =>
                 {
                     translation.GetWayId().ShouldBe(_wayId);
                     translation.GetLanguageCode().ShouldBe("es");
                     translation.GetLabel().ShouldBe("Claro y simple");
-                    translation.GetCaption().ShouldBe("Sin jerga");
                     translation.GetTitle().ShouldBe("Te lo explico");
                     translation.GetDescription().ShouldBe("Nueva descripción");
                     translation.GetPoints().ShouldBe(["Una charla", "Un resumen"]);
@@ -42,15 +41,14 @@ public class WayTranslationToBeUpdatedShould
     {
         var current = WayOfWorkingFoundBuilder.Build(
             _wayId,
-            translations: [WayTranslationBuilder.Build("es", "Claro", "Sin jerga", "Te lo explico", "Descripción", ["Una charla"])]
+            translations: [WayTranslationBuilder.Build("es", "Claro", "Te lo explico", "Descripción", ["Una charla"])]
         );
 
-        WayTranslationToBeUpdated.Create(current, "es", null, null, null, null, null)
+        WayTranslationToBeUpdated.Create(current, "es", null, null, null, null)
             .Match(
                 translation =>
                 {
                     translation.GetLabel().ShouldBe("Claro");
-                    translation.GetCaption().ShouldBe("Sin jerga");
                     translation.GetTitle().ShouldBe("Te lo explico");
                     translation.GetDescription().ShouldBe("Descripción");
                     translation.GetPoints().ShouldBe(["Una charla"]);

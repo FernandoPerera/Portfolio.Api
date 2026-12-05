@@ -24,7 +24,6 @@ public class WayToBeAdded
         from translation in WayTranslation.Create(
             givenTranslation.LanguageCode,
             givenTranslation.Label,
-            givenTranslation.Caption,
             givenTranslation.Title,
             givenTranslation.Description,
             givenTranslation.Points

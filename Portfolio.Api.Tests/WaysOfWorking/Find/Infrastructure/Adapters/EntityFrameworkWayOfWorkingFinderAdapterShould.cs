@@ -45,15 +45,14 @@ public class EntityFrameworkWayOfWorkingFinderAdapterShould
                     .Select(translation => (
                         translation.GetLanguageCode(),
                         translation.GetLabel(),
-                        translation.GetCaption(),
                         translation.GetTitle(),
                         translation.GetDescription(),
                         string.Join(" | ", translation.GetPoints())
                     ))
                     .ShouldBe(
                     [
-                        (english.LanguageCode, english.Label, english.Caption, english.Title, english.Description, string.Join(" | ", english.Points)),
-                        (spanish.LanguageCode, spanish.Label, spanish.Caption, spanish.Title, spanish.Description, string.Join(" | ", spanish.Points))
+                        (english.LanguageCode, english.Label, english.Title, english.Description, string.Join(" | ", english.Points)),
+                        (spanish.LanguageCode, spanish.Label, spanish.Title, spanish.Description, string.Join(" | ", spanish.Points))
                     ]);
             },
             error => error.ShouldBeNull()

@@ -24,7 +24,7 @@ public class WayOfWorkingCreatorController(
     /// Creates a way of working with at least one translation. It goes last in the list; the order is
     /// changed with the order endpoint. The illustration is a key written in lowercase letters, digits and
     /// hyphens between words (up to 30 characters). Each translation has a label (up to 30 characters), a
-    /// caption (up to 60), a title (up to 100), a description (up to 500) and between 1 and 5 different
+    /// a title (up to 100), a description (up to 500) and between 1 and 5 different
     /// points (up to 120 characters each). Every language must exist and cannot be used twice in the same
     /// way of working. Only the owner can do it.
     /// </remarks>
@@ -53,7 +53,6 @@ public class WayOfWorkingCreatorController(
                         .Select(translation => new WayTranslationInfo(
                             translation.LanguageCode,
                             translation.Label,
-                            translation.Caption,
                             translation.Title,
                             translation.Description,
                             translation.Points

@@ -10,7 +10,6 @@ public abstract class WayTranslationToBeUpdatedBuilder
         Guid? wayId = null,
         string languageCode = "es",
         string? label = "Claro y simple",
-        string? caption = null,
         string? title = null,
         string? description = null,
         List<string>? points = null
@@ -21,7 +20,7 @@ public abstract class WayTranslationToBeUpdatedBuilder
             translations: [WayTranslationBuilder.Build(languageCode)]
         );
 
-        return WayTranslationToBeUpdated.Create(current, languageCode, label, caption, title, description, points)
+        return WayTranslationToBeUpdated.Create(current, languageCode, label, title, description, points)
             .IfLeft(error => throw new Exception("Error in WayTranslationToBeUpdatedBuilder, error: " + error.Message));
     }
 }

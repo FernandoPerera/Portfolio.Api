@@ -108,7 +108,7 @@ public class WayTranslationAdderControllerShould
     }
 
     private static AddWayRequest BuildRequest(string label = "Clear") =>
-        new(label, "No jargon", "I explain it without jargon", "Before writing a line we talk in plain words.", ["A short chat"]);
+        new(label, "I explain it without jargon", "Before writing a line we talk in plain words.", ["A short chat"]);
 
     private static void AssertProblem(ActionResult response, int statusCode)
     {

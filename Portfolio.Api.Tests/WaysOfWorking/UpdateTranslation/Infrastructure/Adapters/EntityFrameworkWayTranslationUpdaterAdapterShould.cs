@@ -58,7 +58,6 @@ public class EntityFrameworkWayTranslationUpdaterAdapterShould
                         wayId,
                         "es",
                         "Claro y simple",
-                        "Sin jerga",
                         "Te lo explico fácil",
                         "Antes de escribir una línea hablamos de lo que necesitas con palabras normales.",
                         ["Una charla", "Un resumen"]
@@ -88,7 +87,6 @@ public class EntityFrameworkWayTranslationUpdaterAdapterShould
         translation.WayId,
         translation.LanguageCode,
         translation.Label,
-        translation.Caption,
         translation.Title,
         translation.Description,
         translation.Points

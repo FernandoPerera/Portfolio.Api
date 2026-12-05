@@ -22,7 +22,6 @@ public class WayTranslationUpdater(
                 current,
                 wayTranslationUpdaterInfo.LanguageCode,
                 wayTranslationUpdaterInfo.Label,
-                wayTranslationUpdaterInfo.Caption,
                 wayTranslationUpdaterInfo.Title,
                 wayTranslationUpdaterInfo.Description,
                 wayTranslationUpdaterInfo.Points

@@ -19,7 +19,6 @@ public class WayTranslationToBeAddedShould
                     translation.GetWayId().ShouldBe(givenId);
                     translation.GetTranslation().GetLanguageCode().ShouldBe("en");
                     translation.GetTranslation().GetLabel().ShouldBe("Clear");
-                    translation.GetTranslation().GetCaption().ShouldBe("No jargon");
                 },
                 error => error.ShouldBeNull()
             );
