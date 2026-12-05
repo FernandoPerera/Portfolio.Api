@@ -24,6 +24,9 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Auth:FrontendRedirectUri", "https://portfolio.test/login");
         builder.UseSetting("Admin:Username", AdminUsername);
         builder.UseSetting("Admin:GitHubUserId", AdminGitHubUserId);
+        builder.UseSetting("Contact:Sender", "web@portfolio.test");
+        builder.UseSetting("Contact:Recipient", "owner@portfolio.test");
+        builder.UseSetting("Contact:Smtp:Host", "localhost");
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "1000");
         builder.UseSetting("RateLimiting:Public:PermitLimit", "1000");
     }
