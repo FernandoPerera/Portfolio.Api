@@ -4,7 +4,7 @@ using Shouldly;
 
 namespace Portfolio.Api.Tests.Contact.Send.Domain.Models;
 
-public class SenderEmailShould
+public class EmailAddressShould
 {
     [Theory]
     [InlineData("ada@example.com", "ada@example.com")]
@@ -12,7 +12,7 @@ public class SenderEmailShould
     [InlineData("ada.lovelace+web@mail.example.co.uk", "ada.lovelace+web@mail.example.co.uk")]
     public void BeCreated(string given, string expected)
     {
-        SenderEmail.Create(given)
+        EmailAddress.Create(given)
             .Match(
                 email => email.ToString().ShouldBe(expected),
                 error => error.ShouldBeNull()
@@ -29,7 +29,7 @@ public class SenderEmailShould
     [InlineData("ada@example.com\r\nBcc: other@example.com")]
     public void NotAllowAnythingButAnAddress(string given)
     {
-        SenderEmail.Create(given)
+        EmailAddress.Create(given)
             .Match(
                 email => email.ShouldBeNull(),
                 error => error.ShouldBeOfType<ValidationError>()
@@ -40,7 +40,7 @@ public class SenderEmailShould
     [Fact]
     public void NotAllowMoreThan254Characters()
     {
-        SenderEmail.Create($"{new string('a', 243)}@example.com")
+        EmailAddress.Create($"{new string('a', 243)}@example.com")
             .Match(
                 email => email.ShouldBeNull(),
                 error => error.ShouldBeOfType<ValidationError>()

@@ -4,18 +4,18 @@ using Portfolio.Api.Shared.Domain.Errors;
 
 namespace Portfolio.Api.Contact.Send.Domain.Models;
 
-public class SenderEmail
+public class EmailAddress
 {
     private const int MaxLength = 254;
     private const string Format = @"^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+\z";
     private readonly string _email;
 
-    private SenderEmail(string email)
+    private EmailAddress(string email)
     {
         _email = email;
     }
 
-    public static Either<DomainError, SenderEmail> Create(string email)
+    public static Either<DomainError, EmailAddress> Create(string email)
     {
         var trimmed = email?.Trim() ?? string.Empty;
         var isNotAnAddress = trimmed.Length > MaxLength || !Regex.IsMatch(trimmed, Format);
@@ -24,7 +24,7 @@ public class SenderEmail
             return new ValidationError("The email must be an address such as name@domain.com");
         }
 
-        return new SenderEmail(trimmed);
+        return new EmailAddress(trimmed);
     }
 
     public override string ToString() => _email;
