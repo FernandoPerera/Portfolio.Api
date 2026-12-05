@@ -10,6 +10,7 @@ public static class RateLimitingExtensions
 {
     public const string AuthPolicy = "auth";
     public const string PublicPolicy = "public";
+    public const string ContactPolicy = "contact";
 
     private const string UnknownClient = "unknown";
 
@@ -28,6 +29,7 @@ public static class RateLimitingExtensions
                 limiter.OnRejected = WriteTooManyRequests;
                 limiter.AddPolicy(AuthPolicy, context => PartitionByClient(context, rateLimiting.Value.Auth));
                 limiter.AddPolicy(PublicPolicy, context => PartitionByClient(context, rateLimiting.Value.Public));
+                limiter.AddPolicy(ContactPolicy, context => PartitionByClient(context, rateLimiting.Value.Contact));
             });
     }
 

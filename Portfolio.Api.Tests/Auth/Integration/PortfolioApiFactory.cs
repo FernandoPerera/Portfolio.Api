@@ -27,6 +27,11 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Contact:Sender", "web@portfolio.test");
         builder.UseSetting("Contact:Recipient", "owner@portfolio.test");
         builder.UseSetting("Contact:Smtp:Host", "localhost");
+        builder.UseSetting("Contact:Smtp:Port", "1");
+        builder.UseSetting("Contact:Retry:PausesInSeconds:0", "0");
+        builder.UseSetting("Contact:Retry:PausesInSeconds:1", "0");
+        builder.UseSetting("Contact:Retry:PausesInSeconds:2", "0");
+        builder.UseSetting("RateLimiting:Contact:PermitLimit", "1000");
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "1000");
         builder.UseSetting("RateLimiting:Public:PermitLimit", "1000");
     }
