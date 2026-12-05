@@ -21,13 +21,13 @@ public class WayAdderController(
     /// Adds a translation to a way of working.
     /// </summary>
     /// <remarks>
-    /// Writes the label, caption, title, description and points of an existing way of working in one more
+    /// Writes the label, title, description and points of an existing way of working in one more
     /// language. The language must exist and the way of working must not have a translation in it yet.
     /// Only the owner can do it.
     /// </remarks>
     /// <param name="id">Identifier of the way of working.</param>
     /// <param name="languageCode">Two-letter code of the language of the new translation, for example `en`.</param>
-    /// <param name="request">The label (up to 30 characters), caption (up to 60), title (up to 100), description (up to 500) and between 1 and 5 different points (up to 120 characters each) in that language.</param>
+    /// <param name="request">The label (up to 30 characters), title (up to 100), description (up to 500) and between 1 and 5 different points (up to 120 characters each) in that language.</param>
     /// <response code="201">Translation added.</response>
     /// <response code="400">A text is empty or too long, the points are not valid, or the language code is not valid.</response>
     /// <response code="401">The request has no valid access token. Sign in again or refresh the token.</response>
@@ -52,7 +52,6 @@ public class WayAdderController(
                     id,
                     languageCode,
                     request.Label,
-                    request.Caption,
                     request.Title,
                     request.Description,
                     request.Points

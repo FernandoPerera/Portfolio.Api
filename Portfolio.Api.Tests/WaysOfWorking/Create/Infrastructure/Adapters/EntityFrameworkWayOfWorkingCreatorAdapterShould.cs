@@ -43,10 +43,10 @@ public class EntityFrameworkWayOfWorkingCreatorAdapterShould
             "tested",
             [
                 WayOfWorkingTranslationEntityBuilder.Build(
-                    wayId, "es", spanish.Label, spanish.Caption, spanish.Title, spanish.Description, spanish.Points
+                    wayId, "es", spanish.Label, spanish.Title, spanish.Description, spanish.Points
                 ),
                 WayOfWorkingTranslationEntityBuilder.Build(
-                    wayId, "en", english.Label, english.Caption, english.Title, english.Description, english.Points
+                    wayId, "en", english.Label, english.Title, english.Description, english.Points
                 )
             ]
         );

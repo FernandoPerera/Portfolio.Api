@@ -124,6 +124,21 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
         response.Headers.Contains("Access-Control-Allow-Credentials").ShouldBe(allowed);
     }
 
+    [Theory]
+    [InlineData("PATCH")]
+    [InlineData("PUT")]
+    [InlineData("DELETE")]
+    public async Task LetTheWebWriteTheContent(string method)
+    {
+        var preflight = new HttpRequestMessage(HttpMethod.Options, "v1/ways-of-working/order");
+        preflight.Headers.Add("Origin", "http://localhost:3000");
+        preflight.Headers.Add("Access-Control-Request-Method", method);
+
+        var response = await _client.SendAsync(preflight);
+
+        response.Headers.GetValues("Access-Control-Allow-Methods").Single().ShouldContain(method);
+    }
+
     private Task<HttpResponseMessage> Post(string path, string refreshToken)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, path);

@@ -18,7 +18,6 @@ public class WayTranslations
             .Select(translation => WayTranslation.Create(
                 translation.LanguageCode,
                 translation.Label,
-                translation.Caption,
                 translation.Title,
                 translation.Description,
                 translation.Points

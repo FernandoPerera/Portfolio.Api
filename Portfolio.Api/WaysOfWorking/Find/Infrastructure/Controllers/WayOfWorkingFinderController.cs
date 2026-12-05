@@ -23,7 +23,7 @@ public class WayOfWorkingFinderController(
     /// </summary>
     /// <remarks>
     /// Returns the ways of working in the order they are shown, from the first position. Each one has its
-    /// illustration key and the label, caption, title, description and points in every available language.
+    /// illustration key and the label, title, description and points in every available language.
     /// </remarks>
     /// <response code="200">The ways of working. The list is empty when none has been created yet.</response>
     /// <response code="429">Too many requests from the same address. Wait for the number of seconds in the `Retry-After` header and try again.</response>

@@ -38,7 +38,7 @@ Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, a
 | `GitHub:ClientId` | No | Client id of the GitHub OAuth App |
 | `GitHub:ClientSecret` | Yes | Client secret of the GitHub OAuth App |
 | `GitHub:RedirectUri` | No | Callback registered in the OAuth App (`.../v1/auth/github/callback`) |
-| `Auth:FrontendRedirectUri` | No | Web address where the user lands after the login |
+| `Auth:FrontendRedirectUri` | No | Web address where the user lands after the login: the back office, `{web}/admin` (locally `http://localhost:3000/admin`) |
 | `Auth:RefreshCookie:Secure` | No | Whether the refresh cookie only travels over HTTPS. `true` by default and `false` in `Development`. Never turn it off in production |
 | `Admin:Username` | No | GitHub username of the owner |
 | `Admin:GitHubUserId` | Yes | Numeric GitHub id of the owner, the only one allowed to write |

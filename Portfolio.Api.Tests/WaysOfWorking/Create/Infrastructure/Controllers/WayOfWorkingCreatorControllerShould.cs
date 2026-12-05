@@ -78,7 +78,6 @@ public class WayOfWorkingCreatorControllerShould
                 new WayTranslationRequest(
                     languageCode,
                     "Claro",
-                    "Sin jerga",
                     "Te lo explico sin jerga",
                     "Antes de escribir una línea hablamos de lo que necesitas.",
                     ["Una charla corta para entender tu idea"]

@@ -45,7 +45,6 @@ public class EntityFrameworkWayTranslationAdderAdapterShould
                         wayId,
                         "en",
                         "Clear",
-                        "No jargon",
                         "I explain it without jargon",
                         "Before writing a line we talk in plain words.",
                         ["A short chat", "A summary"]
@@ -82,7 +81,6 @@ public class EntityFrameworkWayTranslationAdderAdapterShould
                 translation.WayId,
                 translation.LanguageCode,
                 translation.Label,
-                translation.Caption,
                 translation.Title,
                 translation.Description,
                 translation.Points

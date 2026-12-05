@@ -33,7 +33,7 @@ public class WayTranslationUpdaterShould
     public async Task UpdateTheTranslation()
     {
         const string givenLabel = "Claro y simple";
-        var info = new WayTranslationUpdaterInfo(_wayId, "es", givenLabel, null, null, null, null);
+        var info = new WayTranslationUpdaterInfo(_wayId, "es", givenLabel, null, null, null);
 
         var result = await _updater.Execute(info);
 
@@ -45,7 +45,6 @@ public class WayTranslationUpdaterShould
                     translation.GetWayId() == _wayId
                     && translation.GetLanguageCode() == "es"
                     && translation.GetLabel() == givenLabel
-                    && translation.GetCaption() == "Sin jerga"
                 ));
             },
             error => error.ShouldBeNull()

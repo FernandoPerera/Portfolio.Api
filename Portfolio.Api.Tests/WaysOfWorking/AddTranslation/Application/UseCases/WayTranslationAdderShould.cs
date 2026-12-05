@@ -42,7 +42,6 @@ public class WayTranslationAdderShould
             _wayId,
             givenLanguageCode,
             givenLabel,
-            "No jargon",
             "I explain it without jargon",
             "Before writing a line we talk in plain words.",
             ["A short chat"]

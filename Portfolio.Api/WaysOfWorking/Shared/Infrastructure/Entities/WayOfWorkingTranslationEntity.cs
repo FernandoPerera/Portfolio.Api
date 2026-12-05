@@ -20,9 +20,6 @@ public class WayOfWorkingTranslationEntity
     [MaxLength(30)]
     public string Label { get; set; } = string.Empty;
 
-    [MaxLength(60)]
-    public string Caption { get; set; } = string.Empty;
-
     [MaxLength(100)]
     public string Title { get; set; } = string.Empty;
 

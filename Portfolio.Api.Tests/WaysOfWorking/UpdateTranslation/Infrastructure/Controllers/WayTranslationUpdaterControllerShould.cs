@@ -39,7 +39,7 @@ public class WayTranslationUpdaterControllerShould
     {
         var wayId = await AddWay();
 
-        var response = await _controller.Update(wayId, ExistingLanguage, new UpdateWayTranslationRequest("Claro y simple", null, null, null, null));
+        var response = await _controller.Update(wayId, ExistingLanguage, new UpdateWayTranslationRequest("Claro y simple", null, null, null));
 
         response.ShouldBeOfType<NoContentResult>();
     }
@@ -49,7 +49,7 @@ public class WayTranslationUpdaterControllerShould
     {
         var wayId = await AddWay();
 
-        var response = await _controller.Update(wayId, ExistingLanguage, new UpdateWayTranslationRequest(" ", null, null, null, null));
+        var response = await _controller.Update(wayId, ExistingLanguage, new UpdateWayTranslationRequest(" ", null, null, null));
 
         AssertProblem(response, StatusCodes.Status400BadRequest);
     }
@@ -57,7 +57,7 @@ public class WayTranslationUpdaterControllerShould
     [Fact]
     public async Task FailWhenTheWayOfWorkingDoesNotExist()
     {
-        var response = await _controller.Update(Guid.NewGuid(), ExistingLanguage, new UpdateWayTranslationRequest("Claro", null, null, null, null));
+        var response = await _controller.Update(Guid.NewGuid(), ExistingLanguage, new UpdateWayTranslationRequest("Claro", null, null, null));
 
         AssertProblem(response, StatusCodes.Status404NotFound);
     }
@@ -67,7 +67,7 @@ public class WayTranslationUpdaterControllerShould
     {
         var wayId = await AddWay();
 
-        var response = await _controller.Update(wayId, "en", new UpdateWayTranslationRequest("Clear", null, null, null, null));
+        var response = await _controller.Update(wayId, "en", new UpdateWayTranslationRequest("Clear", null, null, null));
 
         AssertProblem(response, StatusCodes.Status404NotFound);
     }

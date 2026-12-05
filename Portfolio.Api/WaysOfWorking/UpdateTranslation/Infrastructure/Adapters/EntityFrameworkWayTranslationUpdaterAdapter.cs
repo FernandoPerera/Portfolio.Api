@@ -20,7 +20,6 @@ public class EntityFrameworkWayTranslationUpdaterAdapter(AppDbContext dbContext)
                 )
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(translation => translation.Label, translationToBeUpdated.GetLabel())
-                    .SetProperty(translation => translation.Caption, translationToBeUpdated.GetCaption())
                     .SetProperty(translation => translation.Title, translationToBeUpdated.GetTitle())
                     .SetProperty(translation => translation.Description, translationToBeUpdated.GetDescription())
                     .SetProperty(translation => translation.Points, translationToBeUpdated.GetPoints()));

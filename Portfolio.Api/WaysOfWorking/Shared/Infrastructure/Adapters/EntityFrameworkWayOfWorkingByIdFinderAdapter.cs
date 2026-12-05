@@ -39,7 +39,6 @@ public class EntityFrameworkWayOfWorkingByIdFinderAdapter(AppDbContext dbContext
             .Select(translation => WayTranslation.CreateUnsafe(
                 translation.LanguageCode,
                 translation.Label,
-                translation.Caption,
                 translation.Title,
                 translation.Description,
                 translation.Points

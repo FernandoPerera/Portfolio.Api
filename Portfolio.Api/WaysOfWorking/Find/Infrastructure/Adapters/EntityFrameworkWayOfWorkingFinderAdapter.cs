@@ -47,7 +47,6 @@ public class EntityFrameworkWayOfWorkingFinderAdapter(AppDbContext dbContext) : 
         WayTranslation.CreateUnsafe(
             entity.LanguageCode,
             entity.Label,
-            entity.Caption,
             entity.Title,
             entity.Description,
             entity.Points

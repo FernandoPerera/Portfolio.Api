@@ -19,7 +19,6 @@ public class EntityFrameworkWayAdderAdapter(AppDbContext dbContext) : IWayAdderR
                 WayId = toBeAdded.GetWayId(),
                 LanguageCode = translation.GetLanguageCode(),
                 Label = translation.GetLabel(),
-                Caption = translation.GetCaption(),
                 Title = translation.GetTitle(),
                 Description = translation.GetDescription(),
                 Points = translation.GetPoints()
