@@ -17,7 +17,7 @@ public static class CorsExtensions
                 cors.AddDefaultPolicy(builder => builder
                     .WithOrigins(policy.Value.AllowedOrigins)
                     .AllowCredentials()
-                    .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Patch, HttpMethods.Delete)
+                    .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Patch, HttpMethods.Put, HttpMethods.Delete)
                     .WithHeaders(HeaderNames.Authorization, HeaderNames.ContentType)
                     .WithExposedHeaders(HeaderNames.RetryAfter)));
     }
