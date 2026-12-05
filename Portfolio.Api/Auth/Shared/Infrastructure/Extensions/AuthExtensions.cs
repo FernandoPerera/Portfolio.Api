@@ -31,7 +31,6 @@ public static class AuthExtensions
 
     private static void AddAuthSharedAdapters(this IServiceCollection services)
     {
-        services.AddMemoryCache();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenIssuer, RandomRefreshTokenIssuer>();

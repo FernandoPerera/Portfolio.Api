@@ -12,7 +12,6 @@ public static class GitHubAdminAuthenticationExtensions
         services.AddHttpClient(GitHubIdentityProvider.ClientName);
         services.AddScoped<IExternalIdentityProvider, GitHubIdentityProvider>();
         services.AddSingleton<IAdminAuthorizer, ConfigurationAdminAuthorizer>();
-        services.AddSingleton<ILoginCodeIssuer, RandomLoginCodeIssuer>();
-        services.AddSingleton<ILoginCodeSaverRepository, InMemoryLoginCodeSaverAdapter>();
+        services.AddSingleton<IAdminUsernameProvider, ConfigurationAdminUsernameProvider>();
     }
 }

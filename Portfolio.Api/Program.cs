@@ -44,7 +44,6 @@ builder.Services.AddCorsPolicy(builder.Configuration);
 // Auth
 builder.Services.AddGitHubLoginStart();
 builder.Services.AddGitHubAdminAuthentication();
-builder.Services.AddLoginCodeExchange();
 builder.Services.AddTokenRefresh();
 builder.Services.AddSessionClose();
 

@@ -62,25 +62,6 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
     }
 
     [Fact]
-    public async Task RejectExchangeWithAnUnknownLoginCode()
-    {
-        var response = await _client.PostAsJsonAsync("v1/auth/exchange", new { code = "unknown" });
-
-        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
-    public async Task RejectExchangingTheSameLoginCodeTwice()
-    {
-        var code = IssueLoginCode();
-        await _client.PostAsJsonAsync("v1/auth/exchange", new { code });
-
-        var response = await _client.PostAsJsonAsync("v1/auth/exchange", new { code });
-
-        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
     public async Task RotateTheRefreshToken()
     {
         var tokens = await Login();
@@ -127,19 +108,16 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
-    private string IssueLoginCode()
-    {
-        using var scope = factory.Services.CreateScope();
-        var loginCode = scope.ServiceProvider.GetRequiredService<ILoginCodeIssuer>().Issue()
-            .IfLeft(error => throw new Exception("Error issuing the login code, error: " + error.Message));
-        scope.ServiceProvider.GetRequiredService<ILoginCodeSaverRepository>().Save(loginCode);
-
-        return loginCode.ToString();
-    }
-
     private async Task<TokensResponse> Login()
     {
-        var response = await _client.PostAsJsonAsync("v1/auth/exchange", new { code = IssueLoginCode() });
+        using var scope = factory.Services.CreateScope();
+        var refreshToken = scope.ServiceProvider.GetRequiredService<IRefreshTokenIssuer>().Issue()
+            .IfLeft(error => throw new Exception("Error issuing the refresh token, error: " + error.Message));
+        var owner = scope.ServiceProvider.GetRequiredService<IAdminUsernameProvider>().Get()
+            .IfLeft(error => throw new Exception("Error reading the owner, error: " + error.Message));
+        await scope.ServiceProvider.GetRequiredService<IRefreshTokenSaverRepository>().Save(refreshToken, owner);
+
+        var response = await _client.PostAsJsonAsync("v1/auth/refresh", new { refreshToken = refreshToken.ToString() });
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
