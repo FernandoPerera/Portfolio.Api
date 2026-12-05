@@ -12,41 +12,57 @@ namespace Portfolio.Api.Tests.Auth.Login.Application.UseCases;
 
 public class GitHubAdminAuthenticatorShould
 {
-    private const string LoginCodeValue = "login-code";
+    private const string Username = "admin";
+    private const string RefreshTokenValue = "refresh-token";
     private const string State = "oauth-state";
 
     private readonly IExternalIdentityProvider _identityProvider = Substitute.For<IExternalIdentityProvider>();
     private readonly IAdminAuthorizer _adminAuthorizer = Substitute.For<IAdminAuthorizer>();
-    private readonly ILoginCodeIssuer _loginCodeIssuer = Substitute.For<ILoginCodeIssuer>();
-    private readonly ILoginCodeSaverRepository _loginCodeSaver = Substitute.For<ILoginCodeSaverRepository>();
+    private readonly IAdminUsernameProvider _adminUsernameProvider = Substitute.For<IAdminUsernameProvider>();
+    private readonly IRefreshTokenIssuer _refreshTokenIssuer = Substitute.For<IRefreshTokenIssuer>();
+    private readonly IRefreshTokenSaverRepository _refreshTokenSaver = Substitute.For<IRefreshTokenSaverRepository>();
+    private readonly IExpiredRefreshTokenCleanerRepository _expiredRefreshTokenCleaner = Substitute.For<IExpiredRefreshTokenCleanerRepository>();
     private readonly GitHubAdminAuthenticator _authenticator;
 
     public GitHubAdminAuthenticatorShould()
     {
-        _authenticator = new GitHubAdminAuthenticator(_identityProvider, _adminAuthorizer, _loginCodeIssuer, _loginCodeSaver);
+        _authenticator = new GitHubAdminAuthenticator(
+            _identityProvider,
+            _adminAuthorizer,
+            _adminUsernameProvider,
+            _refreshTokenIssuer,
+            _refreshTokenSaver,
+            _expiredRefreshTokenCleaner
+        );
         _identityProvider.Identify(Arg.Any<AuthorizationCode>()).Returns(ExternalUserIdBuilder.Build());
         _adminAuthorizer.EnsureIsAdmin(Arg.Any<ExternalUserId>()).Returns(Unit.Default);
-        _loginCodeIssuer.Issue().Returns(LoginCodeBuilder.Build(LoginCodeValue));
-        _loginCodeSaver.Save(Arg.Any<LoginCode>()).Returns(Unit.Default);
+        _adminUsernameProvider.Get().Returns(AdminUsernameBuilder.Build(Username));
+        _refreshTokenIssuer.Issue().Returns(RefreshTokenBuilder.Build(RefreshTokenValue));
+        _refreshTokenSaver.Save(Arg.Any<RefreshToken>(), Arg.Any<AdminUsername>()).Returns(Unit.Default);
+        _expiredRefreshTokenCleaner.Clean().Returns(Unit.Default);
     }
 
     [Fact]
-    public async Task IssueALoginCodeForTheAdmin()
+    public async Task OpenASessionForTheAdmin()
     {
         var result = await _authenticator.Execute(new GitHubCallbackInfo("github-code", State, State));
 
         result.Match(
-            loginCode =>
+            refreshToken =>
             {
-                loginCode.ToString().ShouldBe(LoginCodeValue);
-                _loginCodeSaver.Received(1).Save(Arg.Is<LoginCode>(saved => saved.ToString() == LoginCodeValue));
+                refreshToken.ToString().ShouldBe(RefreshTokenValue);
+                _refreshTokenSaver.Received(1).Save(
+                    Arg.Is<RefreshToken>(token => token.ToString() == RefreshTokenValue),
+                    Arg.Is<AdminUsername>(owner => owner.ToString() == Username)
+                );
+                _expiredRefreshTokenCleaner.Received(1).Clean();
             },
             error => error.ShouldBeNull()
         );
     }
 
     [Fact]
-    public async Task NotIssueALoginCodeWhenTheUserIsNotTheAdmin()
+    public async Task NotOpenASessionWhenTheUserIsNotTheAdmin()
     {
         _adminAuthorizer.EnsureIsAdmin(Arg.Any<ExternalUserId>())
             .Returns(new ForbiddenError("This user is not allowed to manage the portfolio"));
@@ -54,11 +70,11 @@ public class GitHubAdminAuthenticatorShould
         var result = await _authenticator.Execute(new GitHubCallbackInfo("github-code", State, State));
 
         result.Match(
-            loginCode => loginCode.ShouldBeNull(),
+            refreshToken => refreshToken.ShouldBeNull(),
             error =>
             {
                 error.ShouldBeOfType<ForbiddenError>();
-                _loginCodeSaver.DidNotReceive().Save(Arg.Any<LoginCode>());
+                _refreshTokenSaver.DidNotReceive().Save(Arg.Any<RefreshToken>(), Arg.Any<AdminUsername>());
             }
         );
     }
@@ -69,7 +85,7 @@ public class GitHubAdminAuthenticatorShould
         var result = await _authenticator.Execute(new GitHubCallbackInfo("github-code", State, "another-state"));
 
         result.Match(
-            loginCode => loginCode.ShouldBeNull(),
+            refreshToken => refreshToken.ShouldBeNull(),
             error =>
             {
                 error.ShouldBeOfType<UnauthorizedError>();

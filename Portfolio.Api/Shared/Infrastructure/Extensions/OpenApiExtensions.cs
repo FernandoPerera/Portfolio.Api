@@ -43,7 +43,7 @@ public static class OpenApiExtensions
 
                           **Visitors** can read the profile, the career timeline and the available languages without signing in.
 
-                          **The owner** is the only one who can make changes. They sign in with GitHub, exchange the login code for an access token and send it as `Authorization: Bearer <access token>`. When the access token expires, a refresh token gives a new pair without signing in again.
+                          **The owner** is the only one who can make changes. They sign in with GitHub, which leaves a refresh token in an `HttpOnly` cookie, get an access token at `v1/auth/refresh` and send it as `Authorization: Bearer <access token>`. When it expires, the same call gives a new one without signing in again.
 
                           Content is translated: every profile and timeline entry has one translation per language code.
 

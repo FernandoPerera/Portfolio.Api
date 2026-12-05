@@ -9,11 +9,13 @@ namespace Portfolio.Api.Auth.Login.Application.UseCases;
 public class GitHubAdminAuthenticator(
     IExternalIdentityProvider identityProvider,
     IAdminAuthorizer adminAuthorizer,
-    ILoginCodeIssuer loginCodeIssuer,
-    ILoginCodeSaverRepository loginCodeSaver
+    IAdminUsernameProvider adminUsernameProvider,
+    IRefreshTokenIssuer refreshTokenIssuer,
+    IRefreshTokenSaverRepository refreshTokenSaver,
+    IExpiredRefreshTokenCleanerRepository expiredRefreshTokenCleaner
 )
 {
-    public async Task<Either<DomainError, LoginCode>> Execute(GitHubCallbackInfo callbackInfo)
+    public async Task<Either<DomainError, RefreshToken>> Execute(GitHubCallbackInfo callbackInfo)
     {
         return await (
             from state in OAuthState.Create(callbackInfo.State).ToAsync()
@@ -22,9 +24,11 @@ public class GitHubAdminAuthenticator(
             from authorizationCode in AuthorizationCode.Create(callbackInfo.Code).ToAsync()
             from userId in identityProvider.Identify(authorizationCode).ToAsync()
             from __ in adminAuthorizer.EnsureIsAdmin(userId).ToAsync()
-            from loginCode in loginCodeIssuer.Issue().ToAsync()
-            from ___ in loginCodeSaver.Save(loginCode).ToAsync()
-            select loginCode
+            from owner in adminUsernameProvider.Get().ToAsync()
+            from refreshToken in refreshTokenIssuer.Issue().ToAsync()
+            from ___ in refreshTokenSaver.Save(refreshToken, owner).ToAsync()
+            from ____ in expiredRefreshTokenCleaner.Clean().ToAsync()
+            select refreshToken
         );
     }
 }

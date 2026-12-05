@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Portfolio.Api.Auth.Refresh.Application.UseCases;
 using Portfolio.Api.Auth.Refresh.Infrastructure.Controllers;
-using Portfolio.Api.Auth.Refresh.Infrastructure.Dtos;
 using Portfolio.Api.Auth.Shared.Infrastructure.Adapters;
 using Portfolio.Api.Auth.Shared.Infrastructure.Dtos;
 using Portfolio.Api.Auth.Shared.Infrastructure.Options;
@@ -59,31 +58,51 @@ public class AuthRefreshControllerShould
             ),
             timeProvider
         );
-        _controller = new AuthRefreshController(refresher, ProblemDetailsMapperBuilder.Build());
+        _controller = new AuthRefreshController(
+            refresher,
+            new HttpOnlyRefreshTokenCookie(new RefreshCookieOptions(), jwtOptions),
+            jwtOptions,
+            ProblemDetailsMapperBuilder.Build()
+        )
+        {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
+        };
     }
 
+    private void SendCookie(string refreshToken) =>
+        _controller.Request.Headers.Cookie = $"{HttpOnlyRefreshTokenCookie.Name}={refreshToken}";
+
+    private string CookieWritten() => _controller.Response.Headers.SetCookie.ToString();
+
     [Fact]
-    public async Task RefreshTheTokens()
+    public async Task RenewTheSessionKeptInTheCookie()
     {
         var current = RefreshTokenBuilder.Build("current-refresh-token");
         _appDbContext.RefreshTokens.Add(RefreshTokenEntityBuilder.Build(current, expiresAt: Now.AddDays(1)));
         await _appDbContext.SaveChangesAsync();
+        SendCookie(current.ToString());
 
-        var response = await _controller.Refresh(new RefreshRequest(current.ToString()));
+        var response = await _controller.Refresh();
 
-        var tokens = response.Result.ShouldBeOfType<OkObjectResult>().Value.ShouldBeOfType<TokensResponse>();
-        tokens.AccessToken.ShouldNotBeNullOrWhiteSpace();
-        tokens.RefreshToken.ShouldNotBe(current.ToString());
+        var answer = response.Result.ShouldBeOfType<OkObjectResult>().Value.ShouldBeOfType<AccessTokenResponse>();
+        answer.AccessToken.ShouldNotBeNullOrWhiteSpace();
+        answer.ExpiresInSeconds.ShouldBe(900);
+        CookieWritten().ShouldStartWith($"{HttpOnlyRefreshTokenCookie.Name}=");
+        CookieWritten().ShouldNotContain(current.ToString());
         _appDbContext.RefreshTokens.Count().ShouldBe(2);
     }
 
-    [Fact]
-    public async Task FailWhenTheRefreshTokenIsUnknown()
+    [Theory]
+    [InlineData("")]
+    [InlineData("unknown")]
+    public async Task FailWhenTheCookieHoldsNoSession(string refreshToken)
     {
-        var response = await _controller.Refresh(new RefreshRequest("unknown"));
+        SendCookie(refreshToken);
+
+        var response = await _controller.Refresh();
 
         var objectResult = response.Result.ShouldBeOfType<ObjectResult>();
-        var problemDetails = objectResult.Value.ShouldBeOfType<ProblemDetails>();
-        problemDetails.Status.ShouldBe(StatusCodes.Status401Unauthorized);
+        objectResult.Value.ShouldBeOfType<ProblemDetails>().Status.ShouldBe(StatusCodes.Status401Unauthorized);
+        CookieWritten().ShouldBeEmpty();
     }
 }

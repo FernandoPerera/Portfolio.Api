@@ -39,6 +39,7 @@ Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, a
 | `GitHub:ClientSecret` | Yes | Client secret of the GitHub OAuth App |
 | `GitHub:RedirectUri` | No | Callback registered in the OAuth App (`.../v1/auth/github/callback`) |
 | `Auth:FrontendRedirectUri` | No | Web address where the user lands after the login |
+| `Auth:RefreshCookie:Secure` | No | Whether the refresh cookie only travels over HTTPS. `true` by default and `false` in `Development`. Never turn it off in production |
 | `Admin:Username` | No | GitHub username of the owner |
 | `Admin:GitHubUserId` | Yes | Numeric GitHub id of the owner, the only one allowed to write |
 | `Cors:AllowedOrigins` | No | Origins of the web allowed to call the API from a browser, for example `http://localhost:3000`. It is a list: in environment variables use `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`... If it is empty, no browser origin is allowed. Set the production web here once its domain is defined |
@@ -85,7 +86,7 @@ The API does not start without `Contact:Sender`, `Contact:Recipient` and `Contac
 Requests are limited per client IP with three fixed-window policies: `auth` for `v1/auth/*`, `public` for the anonymous `GET` endpoints and `contact` for the contact form. A request over the limit gets `429 Too Many Requests` as `ProblemDetails`, with a `Retry-After` header. The limits are the `RateLimiting:*` settings above.
 
 * **Behind a proxy:** the client IP is the one the API sees. If it is deployed behind a reverse proxy or a PaaS, `ForwardedHeaders` must be configured first; otherwise every visitor shares the proxy IP and the same quota. Pending until the hosting is decided.
-* **Multiple instances:** the counters live in memory, so each instance counts on its own. The login codes also live in memory, so the API must run as a single instance that does not scale to zero (see [Where the Login Codes Live](./docs/authentication.md#where-the-login-codes-live)).
+* **Multiple instances:** the counters live in memory, so each instance counts on its own. The queue of the contact form also lives in memory, so the process must keep running between requests (see [Contact form](#contact-form)).
 
 ### Database
 The API stores its data in PostgreSQL. The API never changes the schema: it is created by the SQL scripts in [`database/migrations`](./database/migrations), which are plain `CREATE ... IF NOT EXISTS` statements numbered in the order they must run (`001_initial_create.sql`, `002_...`).
@@ -109,7 +110,7 @@ The API listens on `http://localhost:5285` (`https://localhost:7012` with the `h
 ### API documentation
 In the `Development` environment the API serves its documentation with [Scalar](https://scalar.com) at `/scalar/v1` (for example `http://localhost:5285/scalar/v1`). It describes in business terms what each endpoint does and every response it can return. The raw OpenAPI document is at `/openapi/v1.json`. Neither is served in other environments.
 
-To try the endpoints that only the owner can use, sign in with GitHub, exchange the login code for the tokens and paste the access token in the `Bearer` authentication of Scalar.
+To try the endpoints that only the owner can use, sign in by opening `http://localhost:5285/v1/auth/github/login` in the browser, which leaves the session in a cookie, then call `POST /v1/auth/refresh` from Scalar in that same browser and paste the access token in its `Bearer` authentication. How it works, also in plain words: [`docs/authentication.md`](./docs/authentication.md).
 
 ### Build and test
 ```bash

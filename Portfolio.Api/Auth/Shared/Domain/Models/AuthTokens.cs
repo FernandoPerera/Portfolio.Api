@@ -4,5 +4,5 @@ public class AuthTokens(AccessToken accessToken, RefreshToken refreshToken)
 {
     public string GetAccessToken() => accessToken.ToString();
 
-    public string GetRefreshToken() => refreshToken.ToString();
+    public RefreshToken GetRefreshTokenModel() => refreshToken;
 }
