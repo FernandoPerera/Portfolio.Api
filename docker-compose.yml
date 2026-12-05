@@ -10,13 +10,19 @@ services:
       - "5432:5432"
     volumes:
       - portfolio-postgres-data:/var/lib/postgresql/data
-      # Runs only the first time the volume is created, in file name order.
       - ./database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: portfolio-mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
 
 volumes:
   portfolio-postgres-data:

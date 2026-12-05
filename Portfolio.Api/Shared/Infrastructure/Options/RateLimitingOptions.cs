@@ -12,6 +12,9 @@ public record RateLimitingOptions
 
     [ValidateObjectMembers]
     public RateLimitPolicyOptions Public { get; init; } = new() { PermitLimit = 100 };
+
+    [ValidateObjectMembers]
+    public RateLimitPolicyOptions Contact { get; init; } = new() { PermitLimit = 3, WindowSeconds = 600 };
 }
 
 public record RateLimitPolicyOptions

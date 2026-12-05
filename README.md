@@ -44,6 +44,14 @@ Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, a
 | `Cors:AllowedOrigins` | No | Origins of the web allowed to call the API from a browser, for example `http://localhost:3000`. It is a list: in environment variables use `Cors__AllowedOrigins__0`, `Cors__AllowedOrigins__1`... If it is empty, no browser origin is allowed. Set the production web here once its domain is defined |
 | `RateLimiting:Auth:PermitLimit`, `RateLimiting:Auth:WindowSeconds` | No | Requests allowed per client IP in the window on `v1/auth/*`. `10` per `60` s by default |
 | `RateLimiting:Public:PermitLimit`, `RateLimiting:Public:WindowSeconds` | No | Same for the public `GET` endpoints. `100` per `60` s by default |
+| `RateLimiting:Contact:PermitLimit`, `RateLimiting:Contact:WindowSeconds` | No | Same for `POST /v1/contact`. `3` per `600` s by default |
+| `Contact:Sender` | No | Address the mails of the contact form come from. With Gmail, the account itself |
+| `Contact:Recipient` | No | Address of the owner, who receives the messages |
+| `Contact:Smtp:Host`, `Contact:Smtp:Port` | No | SMTP server. `587` by default |
+| `Contact:Smtp:Username` | No | Account of the SMTP server. Without it no authentication is done |
+| `Contact:Smtp:Password` | Yes | Password of that account (with Gmail, an application password) |
+| `Contact:Smtp:Security` | No | `StartTls` (default), `SslOnConnect` or `None`. `None` only for a mail catcher in the same machine |
+| `Contact:Retry:PausesInSeconds` | No | Pause before each new attempt of a mail that did not go through; their number is the number of retries. `2`, `10` and `30` by default |
 | `AllowedHosts` | No | Host the API answers to. `localhost` by default; set the domain in production |
 
 ```bash
@@ -56,8 +64,25 @@ dotnet user-secrets set "Admin:Username" "<value>" --project Portfolio.Api
 dotnet user-secrets set "Admin:GitHubUserId" "<value>" --project Portfolio.Api
 ```
 
+### Contact form
+`POST /v1/contact` answers `202 Accepted` and mails the message to the owner afterwards. Nothing is stored: the queue lives in memory, so a message is lost if every attempt fails (an `Error` line is logged) or if the instance stops before sending it. The hosting must keep the process running between requests.
+
+In `Development` the mails go to Mailpit, which sends nothing: start it with `docker compose up -d mailpit` and read them at `http://localhost:8025`. To send real mails, for example through Gmail:
+
+```bash
+dotnet user-secrets set "Contact:Sender" "<account>" --project Portfolio.Api
+dotnet user-secrets set "Contact:Recipient" "<your address>" --project Portfolio.Api
+dotnet user-secrets set "Contact:Smtp:Host" "smtp.gmail.com" --project Portfolio.Api
+dotnet user-secrets set "Contact:Smtp:Port" "587" --project Portfolio.Api
+dotnet user-secrets set "Contact:Smtp:Security" "StartTls" --project Portfolio.Api
+dotnet user-secrets set "Contact:Smtp:Username" "<account>" --project Portfolio.Api
+dotnet user-secrets set "Contact:Smtp:Password" "<application password>" --project Portfolio.Api
+```
+
+The API does not start without `Contact:Sender`, `Contact:Recipient` and `Contact:Smtp:Host`.
+
 ### Rate limiting
-Requests are limited per client IP with two fixed-window policies: `auth` for `v1/auth/*` and `public` for the anonymous `GET` endpoints. A request over the limit gets `429 Too Many Requests` as `ProblemDetails`, with a `Retry-After` header. The limits are the `RateLimiting:*` settings above.
+Requests are limited per client IP with three fixed-window policies: `auth` for `v1/auth/*`, `public` for the anonymous `GET` endpoints and `contact` for the contact form. A request over the limit gets `429 Too Many Requests` as `ProblemDetails`, with a `Retry-After` header. The limits are the `RateLimiting:*` settings above.
 
 * **Behind a proxy:** the client IP is the one the API sees. If it is deployed behind a reverse proxy or a PaaS, `ForwardedHeaders` must be configured first; otherwise every visitor shares the proxy IP and the same quota. Pending until the hosting is decided.
 * **Multiple instances:** the counters live in memory, so each instance counts on its own. The login codes also live in memory, so the API must run as a single instance that does not scale to zero (see [Where the Login Codes Live](./docs/authentication.md#where-the-login-codes-live)).

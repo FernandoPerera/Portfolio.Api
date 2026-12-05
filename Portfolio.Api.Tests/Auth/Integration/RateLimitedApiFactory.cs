@@ -11,5 +11,6 @@ public class RateLimitedApiFactory : PortfolioApiFactory
         base.ConfigureWebHost(builder);
         builder.UseSetting("RateLimiting:Auth:PermitLimit", PermitLimit.ToString());
         builder.UseSetting("RateLimiting:Public:PermitLimit", PermitLimit.ToString());
+        builder.UseSetting("RateLimiting:Contact:PermitLimit", PermitLimit.ToString());
     }
 }

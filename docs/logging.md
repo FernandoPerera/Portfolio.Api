@@ -20,6 +20,7 @@ The API uses the built-in `ILogger` and writes to the console. Nothing is stored
 | `Error` | Every `5xx` answer, with the exception and its stack trace | `ProblemDetailsMapper` |
 | `Warning` | Every `401` and `403` answer, with the path and the reason: reused refresh token, rejected login (it names the GitHub user), invalid login code, invalid refresh token | `ProblemDetailsMapper` |
 | `Warning` | Every `429`, with the IP of the client and the path | `RateLimitingExtensions` |
+| `Error` | A contact message that could not be mailed, with the exception, or the messages left in the queue when the API stops. An alert on lost messages watches these | `ContactMessageDeliveryService` |
 | `Warning` | The expired refresh tokens could not be removed. The login or the refresh still succeeds | `EntityFrameworkExpiredRefreshTokenCleanerAdapter` |
 
 The other `4xx` answers (validation, not found, conflict) have no line of their own, because the request line already shows their status code.
@@ -33,6 +34,7 @@ An invalid or expired **access token** is rejected by the JWT middleware before 
 - The `Authorization` header and any other header.
 - Settings and secrets.
 - Request and response bodies.
+- The message of the contact form and the email of whoever wrote it.
 - **The query string.** The GitHub callback arrives as `/v1/auth/github/callback?code=...&state=...`, and the default request line of the framework would write it. The request line is built with `AddHttpLogging` and only these fields: method, path, status code and duration.
 
 The IP of the client is written on the `429` warnings, as a security log. Keep that in mind for the retention of the logs.
