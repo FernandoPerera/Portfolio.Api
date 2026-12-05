@@ -110,6 +110,20 @@ public class AuthenticationShould(PortfolioApiFactory factory) : IClassFixture<P
         response.StatusCode.ShouldBe(expected);
     }
 
+    [Theory]
+    [InlineData("http://localhost:3000", true)]
+    [InlineData("https://someone-else.test", false)]
+    public async Task OnlyLetTheWebSendCredentials(string origin, bool allowed)
+    {
+        var preflight = new HttpRequestMessage(HttpMethod.Options, "v1/auth/refresh");
+        preflight.Headers.Add("Origin", origin);
+        preflight.Headers.Add("Access-Control-Request-Method", "POST");
+
+        var response = await _client.SendAsync(preflight);
+
+        response.Headers.Contains("Access-Control-Allow-Credentials").ShouldBe(allowed);
+    }
+
     private Task<HttpResponseMessage> Post(string path, string refreshToken)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, path);
