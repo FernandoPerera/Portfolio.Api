@@ -8,4 +8,6 @@ public record AuthOptions
 
     [Required]
     public string FrontendRedirectUri { get; init; } = string.Empty;
+
+    public RefreshCookieOptions RefreshCookie { get; init; } = new();
 }
