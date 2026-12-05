@@ -37,6 +37,21 @@ public class RateLimitingShould
     }
 
     [Fact]
+    public async Task RejectTooManyContactMessages()
+    {
+        using var factory = new RateLimitedApiFactory();
+        var client = factory.CreateClient();
+
+        var responses = await SendRequests(
+            RateLimitedApiFactory.PermitLimit + 1,
+            () => client.PostAsJsonAsync("v1/contact", new { email = "ada@example.com", message = "I need a web" })
+        );
+
+        responses[..RateLimitedApiFactory.PermitLimit].ShouldAllBe(status => status == HttpStatusCode.Accepted);
+        responses[^1].ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
     public async Task AnswerTooManyRequestsAsProblemDetails()
     {
         using var factory = new RateLimitedApiFactory();
