@@ -3,6 +3,7 @@ using Portfolio.Api.Auth.Logout.Infrastructure.Extensions;
 using Portfolio.Api.Auth.Refresh.Infrastructure.Extensions;
 using Portfolio.Api.Auth.Shared.Infrastructure.Extensions;
 using Portfolio.Api.Contact.Send.Infrastructure.Extensions;
+using Portfolio.Api.GitHubActivity.Find.Infrastructure.Extensions;
 using Portfolio.Api.Languages.Create.Infrastructure.Extensions;
 using Portfolio.Api.Languages.Delete.Infrastructure.Extensions;
 using Portfolio.Api.Languages.Find.Infrastructure.Extensions;
@@ -49,6 +50,9 @@ builder.Services.AddSessionClose();
 
 // Contact
 builder.Services.AddContactSend(builder.Configuration);
+
+// GitHub activity
+builder.Services.AddContributionFind(builder.Configuration);
 
 // Language
 builder.Services.AddLanguageCreate();

@@ -53,6 +53,9 @@ Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, a
 | `Contact:Smtp:Password` | Yes | Password of that account (with Gmail, an application password) |
 | `Contact:Smtp:Security` | No | `StartTls` (default), `SslOnConnect` or `None`. `None` only for a mail catcher in the same machine |
 | `Contact:Retry:PausesInSeconds` | No | Pause before each new attempt of a mail that did not go through; their number is the number of retries. `2`, `10` and `30` by default |
+| `GitHubActivity:Username` | No | GitHub user whose contributions the heat map of the contact page shows. `FernandoPerera` by default |
+| `GitHubActivity:Token` | Yes | Token to ask the GraphQL API of GitHub for the contributions calendar. A fine-grained token with no permissions is enough for public contributions. Without it `GET /v1/github/activity` answers `503` |
+| `GitHubActivity:Months`, `GitHubActivity:CacheMinutes` | No | Months of activity to return, `6` by default, and how long the answer is kept in memory before asking GitHub again, `60` by default |
 | `AllowedHosts` | No | Host the API answers to. `localhost` by default; set the domain in production |
 
 ```bash
