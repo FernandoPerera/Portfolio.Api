@@ -44,12 +44,12 @@ INSERT INTO "TimelineEntries" ("Id", "Organization", "Category", "StartDate", "E
 INSERT INTO "TimelineEntryTranslations" ("EntryId", "LanguageCode", "Title", "Description") VALUES
     ('44444444-4444-4444-4444-444444444441', 'es', 'Desarrollador backend', 'Conocí Lean Mind haciendo aquí mis prácticas, y me encantaron su forma de trabajar y de tratar a las personas. En 2025 me incorporé al equipo.
 
-Es una consultora con una idea que comparto mucho: ni dogmas ni chapuzas, las personas primero y dejar siempre las cosas mejor de como las encontramos.
+Es una consultora que pone a las personas primero, donde se puede preguntar, equivocarse y aprender sin miedo. Aprendo muchísimo de mis compañeros y comparto con ellos una idea que he hecho muy mía, la de dejar siempre las cosas un poco mejor de como las encontramos.
 
 Ahora estoy modernizando una plataforma legacy de facturación electrónica en .NET, C# y Azure. Es un trabajo que disfruto mucho: ir conociendo el sistema, pensar la estrategia, refactorizar paso a paso y ver cómo mejoran tanto el producto como el equipo. Viniendo de Java el salto fue pequeño, y C# trae de serie muchas cosas que, bien aprovechadas, aportan un montón de valor a un proyecto.'),
     ('44444444-4444-4444-4444-444444444441', 'en', 'Backend developer', 'I got to know Lean Mind doing my internship here, and I loved how they work and how they treat people. In 2025 I joined the team.
 
-It is a consultancy with an idea I really share: no dogmas and no botch jobs, people first, and always leave things better than we found them.
+It is a consultancy that puts people first, a place where you can ask, make mistakes and learn without fear. I learn a huge amount from my colleagues, and with them I share an idea I have made very much my own, that of always leaving things a little better than we found them.
 
 Right now I am modernising a legacy electronic invoicing platform in .NET, C# and Azure. It is work I really enjoy: getting to know the system, thinking through the strategy, refactoring step by step and seeing both the product and the team get better. Coming from Java it was a small jump, and C# brings a lot out of the box that adds real value to a project when you make the most of it.'),
     ('44444444-4444-4444-4444-444444444442', 'es', 'Programador full stack', 'Mi primer trabajo de verdad, en productos para grandes clientes del sector retail. Montaba backoffices para analistas de datos, haciendo tanto el back como el front, y por detrás me peleaba con volúmenes enormes de datos construyendo ETLs con Spring Batch.
