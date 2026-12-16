@@ -107,10 +107,10 @@ INSERT INTO "WayOfWorkingTranslations" ("WayId", "LanguageCode", "Label", "Title
         'I aim for software that is robust, simple and readable, and that can evolve without becoming a technical burden.',
         ARRAY['Clean, readable code', 'Simple solutions', 'Anyone in the team can carry it on']),
     ('55555555-5555-5555-5555-555555555554', 'es', 'XP', 'Ciclos cortos de feedback',
-        'Me apoyo en Extreme Programming: entregar en pasos pequeños, enseñar pronto lo que hay y corregir el rumbo con lo que aprendemos.',
-        ARRAY['Entregas pequeñas y frecuentes', 'Colaboración cercana', 'Mejora continua']),
+        'Me apoyo en Extreme Programming y me gusta mucho trabajar en pair programming, porque dos cabezas piensan mejor que una. Entregamos en pasos pequeños, enseñamos pronto lo que hay y corregimos el rumbo con lo que aprendemos.',
+        ARRAY['Entregas pequeñas y frecuentes', 'Pair programming', 'Mejora continua']),
     ('55555555-5555-5555-5555-555555555554', 'en', 'XP', 'Short feedback cycles',
-        'I lean on Extreme Programming: deliver in small steps, show what there is early and change course with what we learn.',
-        ARRAY['Small, frequent deliveries', 'Close collaboration', 'Continuous improvement']);
+        'I lean on Extreme Programming and I really enjoy pair programming, because two heads think better than one. We deliver in small steps, show what there is early and change course with what we learn.',
+        ARRAY['Small, frequent deliveries', 'Pair programming', 'Continuous improvement']);
 
 COMMIT;
