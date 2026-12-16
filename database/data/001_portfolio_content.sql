@@ -23,12 +23,12 @@ CROSS JOIN (VALUES
 
 Además, me encanta ir a meetups, leer sobre tecnología y seguir aprendiendo junto a otras personas de la comunidad, debatiendo ideas y compartiendo experiencias.
 
-Y ya cuando cierro el portátil, me vas a encontrar con videojuegos, series, anime o algún juego de mesa. O tomando algo con amigos y compañeros, echándonos unas risas 😄'),
+Y ya cuando cierro el portátil, me vas a encontrar con videojuegos, series, anime o algún juego de mesa, aunque tampoco le digo que no a tomar algo con amigos y compañeros y echarnos unas risas 😄'),
     ('en', 'I am a curious person, passionate about software development. When I work I lean on TDD, Extreme Programming and continuous refactoring, because code that simply works is not enough for me, I also want it to be clean and easy for anyone in the team to understand and change. But the human side matters to me as much as the code, because empathy, a good atmosphere and a sense of humour are essential to build teams that are cohesive and sustainable over time.
 
 On top of that, I love going to meetups, reading about tech and carrying on learning with other people in the community, debating ideas and sharing experiences.
 
-And once I close the laptop, you will find me with video games, series, anime or a board game. Or out for a drink with friends and colleagues, having a few laughs 😄')
+And once I close the laptop, you will find me with video games, series, anime or a board game, although I will never say no to a drink with friends and colleagues and a few laughs 😄')
 ) AS t(code, presentation)
 ON CONFLICT ("ProfileId", "LanguageCode")
 DO UPDATE SET "Presentation" = EXCLUDED."Presentation", "Role" = EXCLUDED."Role";
