@@ -52,14 +52,10 @@ Ahora estoy modernizando una plataforma legacy de facturación electrónica en .
 It is a consultancy with an idea I really share: no dogmas and no botch jobs, people first, and always leave things better than we found them.
 
 Right now I am modernising a legacy electronic invoicing platform in .NET, C# and Azure. It is work I really enjoy: getting to know the system, thinking through the strategy, refactoring step by step and seeing both the product and the team get better. Coming from Java it was a small jump, and C# brings a lot out of the box that adds real value to a project when you make the most of it.'),
-    ('44444444-4444-4444-4444-444444444442', 'es', 'Programador full stack', 'Mi primer trabajo de verdad. Llegué echando el currículum y gracias a un evento de programación aquí en Tenerife.
-
-Trabajaba en productos para grandes clientes del sector retail. Montaba backoffices para analistas de datos, haciendo tanto el back como el front, y por detrás me peleaba con volúmenes enormes de datos construyendo ETLs con Spring Batch.
+    ('44444444-4444-4444-4444-444444444442', 'es', 'Programador full stack', 'Mi primer trabajo de verdad, en productos para grandes clientes del sector retail. Montaba backoffices para analistas de datos, haciendo tanto el back como el front, y por detrás me peleaba con volúmenes enormes de datos construyendo ETLs con Spring Batch.
 
 Si me quedo con algo es con haber intentado llevar las buenas prácticas a mi primer trabajo real, y con seguir puliéndolas día a día en vez de dejarlas para cuando hubiera tiempo.'),
-    ('44444444-4444-4444-4444-444444444442', 'en', 'Full stack developer', 'My first real job. I got there by applying and thanks to a programming event here in Tenerife.
-
-I worked on products for large retail clients. I built back offices for data analysts, both the back end and the front end, and behind them I wrestled with huge volumes of data building ETLs with Spring Batch.
+    ('44444444-4444-4444-4444-444444444442', 'en', 'Full stack developer', 'My first real job, working on products for large retail clients. I built back offices for data analysts, both the back end and the front end, and behind them I wrestled with huge volumes of data building ETLs with Spring Batch.
 
 If I keep one thing from it, it is having tried to bring good practices into my first real job, and carrying on polishing them day by day instead of leaving them for when there was time.'),
     ('44444444-4444-4444-4444-444444444443', 'es', 'Desarrollador de software en prácticas', 'Aquí es donde empecé a picar código de verdad. Todavía estaba terminando DAM cuando entré tres meses en Lean Mind, de prácticas y en remoto.
