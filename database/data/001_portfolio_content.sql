@@ -21,14 +21,14 @@ FROM "Profiles" p
 CROSS JOIN (VALUES
     ('es', '¡Mucho gusto! 🤓
 
-Soy una persona curiosa y me apasiona el desarrollo de software. A la hora de trabajar me apoyo en TDD, Extreme Programming y refactoring continuo, porque no me vale con que el código funcione: quiero que sea limpio y que cualquiera del equipo pueda entenderlo y cambiarlo. Pero tan importante como el código es para mí la parte humana, porque la empatía, el buen ambiente y el sentido del humor son fundamentales para construir equipos cohesionados y sostenibles en el tiempo.
+Soy una persona curiosa y me apasiona el desarrollo de software. A la hora de trabajar me apoyo en TDD, Extreme Programming y refactoring continuo, porque no me vale solo con que el código funcione, también quiero que sea limpio y que cualquiera del equipo pueda entenderlo y cambiarlo. Pero tan importante como el código es para mí la parte humana, porque la empatía, el buen ambiente y el sentido del humor son fundamentales para construir equipos cohesionados y sostenibles en el tiempo.
 
 Además, me encanta ir a meetups, leer sobre tecnología y seguir aprendiendo junto a otras personas de la comunidad, debatiendo ideas y compartiendo experiencias.
 
 Y ya cuando cierro el portátil, me vas a encontrar con videojuegos, series, anime o algún juego de mesa. O tomando algo con amigos y compañeros, echándonos unas risas 😄'),
     ('en', 'Nice to meet you! 🤓
 
-I am a curious person, passionate about software development. When I work I lean on TDD, Extreme Programming and continuous refactoring, because code that works is not enough: I want it clean, and easy for anyone in the team to understand and change. But the human side matters to me as much as the code, because empathy, a good atmosphere and a sense of humour are essential to build teams that are cohesive and sustainable over time.
+I am a curious person, passionate about software development. When I work I lean on TDD, Extreme Programming and continuous refactoring, because code that simply works is not enough for me, I also want it to be clean and easy for anyone in the team to understand and change. But the human side matters to me as much as the code, because empathy, a good atmosphere and a sense of humour are essential to build teams that are cohesive and sustainable over time.
 
 On top of that, I love going to meetups, reading about tech and carrying on learning with other people in the community, debating ideas and sharing experiences.
 
