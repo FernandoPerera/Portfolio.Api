@@ -22,7 +22,7 @@ public class ProfileCreatorController(
     /// </summary>
     /// <remarks>
     /// Creates the profile with its first translation. The name (up to 100 characters), the job role and
-    /// the presentation (up to 750 characters) are required. The company is optional. The language must
+    /// the presentation (up to 1000 characters) are required. The company is optional. The language must
     /// already exist. Only the owner can do it.
     /// </remarks>
     /// <param name="request">The owner's data and the language in which the job role and the presentation are written.</param>
