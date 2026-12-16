@@ -17,7 +17,7 @@ public class ProfileTranslationEntity
 
     public LanguageEntity Language { get; set; } = null!;
 
-    [MaxLength(750)] 
+    [MaxLength(1000)] 
     public string Presentation { get; set; } = string.Empty;
 
     [MaxLength(50)] 

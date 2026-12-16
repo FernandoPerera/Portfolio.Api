@@ -32,12 +32,12 @@ public class PresentationShould
     [Fact]
     public void DoNotCreateIfTheCharacterLimitIsExceeded()
     {
-        var givenPresentation = new string('a', 751);
+        var givenPresentation = new string('a', 1001);
         
         Presentation.Create(givenPresentation).Match(
             presentation => presentation.ShouldBeNull(),
             error => error.ShouldBeOfType<ValidationError>()
-                .Message.ShouldBe("The presentation cannot exceed 750 characters")
+                .Message.ShouldBe("The presentation cannot exceed 1000 characters")
         );
     }
 }

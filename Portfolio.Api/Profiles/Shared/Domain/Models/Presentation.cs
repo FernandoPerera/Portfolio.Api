@@ -5,7 +5,7 @@ namespace Portfolio.Api.Profiles.Shared.Domain.Models;
 
 public class Presentation
 {
-    private const int CharacterLimit = 750;
+    private const int CharacterLimit = 1000;
     
     private readonly string _value;
 
