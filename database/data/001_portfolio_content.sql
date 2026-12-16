@@ -54,10 +54,10 @@ It is a consultancy with an idea I really share: no dogmas and no botch jobs, pe
 Right now I am modernising a legacy electronic invoicing platform in .NET, C# and Azure. It is work I really enjoy: getting to know the system, thinking through the strategy, refactoring step by step and seeing both the product and the team get better. Coming from Java it was a small jump, and C# brings a lot out of the box that adds real value to a project when you make the most of it.'),
     ('44444444-4444-4444-4444-444444444442', 'es', 'Programador full stack', 'Mi primer trabajo de verdad, en productos para grandes clientes del sector retail. Montaba backoffices para analistas de datos, haciendo tanto el back como el front, y por detrás me peleaba con volúmenes enormes de datos construyendo ETLs con Spring Batch.
 
-Si me quedo con algo es con haber intentado llevar las buenas prácticas a mi primer trabajo real, y con seguir puliéndolas día a día en vez de dejarlas para cuando hubiera tiempo.'),
+Si me quedo con algo es con haber intentado llevar las buenas prácticas a mi primer trabajo real, y con seguir puliéndolas día a día.'),
     ('44444444-4444-4444-4444-444444444442', 'en', 'Full stack developer', 'My first real job, working on products for large retail clients. I built back offices for data analysts, both the back end and the front end, and behind them I wrestled with huge volumes of data building ETLs with Spring Batch.
 
-If I keep one thing from it, it is having tried to bring good practices into my first real job, and carrying on polishing them day by day instead of leaving them for when there was time.'),
+If I keep one thing from it, it is having tried to bring good practices into my first real job, and carrying on polishing them day by day.'),
     ('44444444-4444-4444-4444-444444444443', 'es', 'Desarrollador de software en prácticas', 'Aquí es donde empecé a picar código de verdad. Todavía estaba terminando DAM cuando entré tres meses en Lean Mind, de prácticas y en remoto.
 
 Fue mi primer contacto con TDD y los patrones de diseño aplicados en serio, y me cambió bastante la forma de ver esto: no se trataba solo de que el código funcionase, sino de poder fiarte de él, entenderlo y cambiarlo después sin miedo.
