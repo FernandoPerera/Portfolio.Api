@@ -31,33 +31,12 @@ When the badge runs out, the web asks for another one. Each time, the old member
 **Closing the browser** does not sign the owner out: the card stays until it expires or the owner signs out.
 
 ---
-## 0. How This Kind of Authentication Works
-
-This API does not store passwords. It delegates the login to an external provider using the **OAuth 2.0** standard (*Authorization Code* flow), the same mechanism behind the "Sign in with Google" or "Sign in with GitHub" buttons.
-
-At a high level, it is always the same four steps:
-
-1. **Redirect:** the application sends the user to the provider (here, **GitHub**).
-2. **Identification:** the user signs in and accepts *on the provider's site*. The application never sees their password.
-3. **Return with a code:** the provider sends the user back to the application with a temporary code.
-4. **Verification:** the application, on its server and with its `client_secret`, exchanges that code for the identity of the user.
-
-Here **GitHub** is the provider. GitHub only tells us *who* the user is (their numeric id); **the API decides whether that user is the owner** and, if so, opens its **own session**.
-
----
 ## 1. Overview
 
-Only **one person** (the owner) can modify the portfolio. Everyone else can only read the public data.
+Only **one person**, the owner, can change the portfolio; everyone else reads the public data.
 
-- **The login** is delegated to GitHub (OAuth 2.0). The API never sees your GitHub password.
-- **Access control** is done by the API with its **own JWT**. GitHub is used only once, to prove who you are.
-- The owner is recognised by the **immutable numeric GitHub id**, not by username or email.
-
-| Who | What they can do | How |
-|---|---|---|
-| Visitor | Read the profile and the timeline | No token (`[AllowAnonymous]`) |
-| Owner | Everything else (create, update, delete) | `Authorization: Bearer <access token>` |
-| Another GitHub user | Read only | GitHub accepts them, but the API answers 403 and opens no session |
+- The API stores no passwords: the login is delegated to GitHub (OAuth 2.0, *Authorization Code*). GitHub only says who the person is; the API decides whether that is the owner, recognised by the **immutable numeric GitHub id**.
+- Access is controlled with an **own JWT**: writes need `Authorization: Bearer <access token>`. Another GitHub user gets a 403 and no session.
 
 ---
 ## 2. The Four Controllers and Why Each One Exists
@@ -85,14 +64,9 @@ sequenceDiagram
     R-->>W: accessToken + expiresInSeconds, and a new cookie
 ```
 
-### What Each Controller Does
+`login` stores a random `state` in a cookie and redirects to GitHub. `callback` checks it, verifies the owner, stores a refresh token in its cookie and redirects to `Auth:FrontendRedirectUri` with nothing in the address. `refresh` answers a new access token with the seconds it lasts and replaces the cookie. `logout` closes the whole session and needs no access token.
 
-- **`GitHubLoginController`** (`GET v1/auth/github/login`): the entry door. It generates a random value (`state`), stores it in a cookie and redirects the browser to GitHub.
-- **`GitHubAdminAuthenticationController`** (`GET v1/auth/github/callback`): the address where GitHub sends the user back. It checks the `state` cookie, asks GitHub who the user is and verifies that they are the owner. If everything is fine, it stores a refresh token, writes it in a cookie and redirects to `Auth:FrontendRedirectUri`, with nothing in the address.
-- **`AuthRefreshController`** (`POST v1/auth/refresh`): it takes the refresh token from its cookie, answers a new access token with the seconds it lasts and replaces the cookie. The web calls it when it loads and whenever the access token is about to expire.
-- **`AuthLogoutController`** (`POST v1/auth/logout`): it takes the refresh token from its cookie, closes the whole session and removes the cookie. It does not need a valid access token.
-
-Your web navigates to `login`, and then only calls `refresh` and `logout`. Both calls carry no body and must include credentials (`credentials: 'include'`).
+The web navigates to `login` and only calls `refresh` and `logout`, both without body and with `credentials: 'include'`.
 
 ### The Refresh Cookie
 
@@ -141,7 +115,7 @@ Two refreshes with the same token can arrive together. The database decides who 
 
 ### Cleaning the Table
 
-There is no background job, because the app may be asleep. Every login and every refresh removes the expired tokens right after saving the new one. Consumed tokens that have not expired are kept, since reuse detection needs them. The cleaning is best effort: if it fails, the login or the refresh still succeeds.
+There is no background job. Every login and every refresh removes the expired tokens right after saving the new one. Consumed tokens that have not expired are kept, since reuse detection needs them. The cleaning is best effort: if it fails, the login or the refresh still succeeds.
 
 ### Logout
 
@@ -152,22 +126,8 @@ There is no background job, because the app may be asleep. Every login and every
 - The **access token** already issued is a stateless JWT and keeps working until it expires (15 minutes by default). Logout stops the renewals, it does not cut the access token short.
 
 ---
-## 4. Configuration
+## 4. Configuration and Limits
 
-The repository is **public**: `appsettings.json` only has empty keys and public URLs. The values are never committed.
+The settings, which of them are secrets and their validation are in the [README](../README.md#configuration). `GitHub:RedirectUri` must be exactly the callback registered in the OAuth App. The repository is public: `appsettings.json` only has empty keys and public URLs.
 
-| Setting | Secret? |
-|---|---|
-| `Jwt:SigningKey`, `GitHub:ClientSecret`, `Admin:GitHubUserId` | **Yes** |
-| `GitHub:ClientId`, `GitHub:RedirectUri`, `Auth:FrontendRedirectUri`, `Auth:RefreshCookie:Secure`, `Admin:Username`, `Jwt:Issuer`, `Jwt:Audience` | No, but they depend on the environment |
-| `GitHub:AuthorizeEndpoint`, `TokenEndpoint`, `UserEndpoint`, `UserAgent` | No, they are public URLs and are committed |
-
-- **Locally:** `dotnet user-secrets set "GitHub:ClientSecret" "<value>" --project Portfolio.Api`
-- **In production:** environment variables with `__` as separator (`GitHub__ClientSecret`).
-- All the `Jwt`, `GitHub`, `Auth` and `Admin` settings are validated at startup: the API does not start if one is missing or invalid. `Jwt:SigningKey` needs at least 32 characters, `Jwt:AccessTokenMinutes` and `Jwt:RefreshTokenDays` must be positive and `Admin:GitHubUserId` must be the numeric id of the GitHub user.
-- `GitHub:RedirectUri` must be exactly the callback address registered in the GitHub OAuth App.
-
----
-## 5. Rate Limiting
-
-The four auth controllers share the `auth` rate limit policy: by default 10 requests per minute per IP. It slows down guessing a refresh token at `refresh`, and it protects the calls the API makes to GitHub. Above the limit the API answers `429 Too Many Requests` with a `Retry-After` header. See the [README](../README.md#rate-limiting) for the settings and its limits.
+The auth endpoints share the `auth` [rate limit](../README.md#rate-limiting).
