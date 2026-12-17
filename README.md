@@ -2,15 +2,7 @@
 
 ---
 ## Overview
-Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, and Functional Programming via `LanguageExt`.
-
----
-## Stack
-* **Framework:** .NET 10
-* **Language:** C# 14
-* **Functional Library:** LanguageExt
-* **Persistence:** EF Core with PostgreSQL (Npgsql)
-* **Testing:** xUnit, Shouldly, NSubstitute, Testcontainers (PostgreSQL)
+Backend of the portfolio: .NET 10 and C# 14 with Clean Architecture, Tactical DDD and functional programming (`LanguageExt`), EF Core on PostgreSQL, and tests with xUnit, Shouldly, NSubstitute and Testcontainers.
 
 ---
 ## Developer Guidelines
@@ -29,7 +21,7 @@ Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, a
 * A GitHub OAuth App (for the owner login, see [`docs/authentication.md`](./docs/authentication.md))
 
 ### Configuration
-`appsettings.json` only has empty keys and public URLs, so the API needs these settings before it starts. Locally, set them with [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets); in production, use environment variables with `__` as separator (`GitHub__ClientSecret`). The API validates them at startup and does not start if one is missing or invalid; `Jwt:SigningKey` needs at least 32 characters and `Admin:GitHubUserId` must be numeric.
+`appsettings.json` only has empty keys and public URLs, so the API needs these settings before it starts. Locally, set them with [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets); in production, use environment variables with `__` as separator (`GitHub__ClientSecret`). The API validates them at startup and does not start if one is missing or invalid: `Jwt:SigningKey` needs at least 32 characters, `Jwt:AccessTokenMinutes` and `Jwt:RefreshTokenDays` must be positive and `Admin:GitHubUserId` numeric.
 
 | Setting | Secret? | Description |
 |---|---|---|
@@ -53,43 +45,26 @@ Backend API built with .NET 10 / C# 14 using Clean Architecture, Tactical DDD, a
 | `Contact:Smtp:Password` | Yes | Password of that account (with Gmail, an application password) |
 | `Contact:Smtp:Security` | No | `StartTls` (default), `SslOnConnect` or `None`. `None` only for a mail catcher in the same machine |
 | `Contact:Retry:PausesInSeconds` | No | Pause before each new attempt of a mail that did not go through; their number is the number of retries. `2`, `10` and `30` by default |
-| `GitHubActivity:Username` | No | GitHub user whose contributions the heat map of the contact page shows. `FernandoPerera` by default |
+| `GitHubActivity:Username` | No | GitHub user whose contributions the activity of the web shows. `FernandoPerera` by default |
 | `GitHubActivity:Token` | Yes | Token to ask the GraphQL API of GitHub for the contributions calendar. A fine-grained token with no permissions is enough for public contributions. Without it `GET /v1/github/activity` answers `503` |
 | `GitHubActivity:Months`, `GitHubActivity:CacheMinutes` | No | Months of activity to return, `6` by default, and how long the answer is kept in memory before asking GitHub again, `60` by default |
 | `AllowedHosts` | No | Host the API answers to. `localhost` by default; set the domain in production |
 
 ```bash
-dotnet user-secrets set "Jwt:SigningKey" "<value>" --project Portfolio.Api
-dotnet user-secrets set "GitHub:ClientId" "<value>" --project Portfolio.Api
-dotnet user-secrets set "GitHub:ClientSecret" "<value>" --project Portfolio.Api
-dotnet user-secrets set "GitHub:RedirectUri" "http://localhost:5285/v1/auth/github/callback" --project Portfolio.Api
-dotnet user-secrets set "Auth:FrontendRedirectUri" "<value>" --project Portfolio.Api
-dotnet user-secrets set "Admin:Username" "<value>" --project Portfolio.Api
-dotnet user-secrets set "Admin:GitHubUserId" "<value>" --project Portfolio.Api
+dotnet user-secrets set "<setting>" "<value>" --project Portfolio.Api
 ```
+Locally the callback is `http://localhost:5285/v1/auth/github/callback`.
 
 ### Contact form
 `POST /v1/contact` answers `202 Accepted` and mails the message to the owner afterwards. Nothing is stored: the queue lives in memory, so a message is lost if every attempt fails (an `Error` line is logged) or if the instance stops before sending it. The hosting must keep the process running between requests.
 
-In `Development` the mails go to Mailpit, which sends nothing: start it with `docker compose up -d mailpit` and read them at `http://localhost:8025`. To send real mails, for example through Gmail:
-
-```bash
-dotnet user-secrets set "Contact:Sender" "<account>" --project Portfolio.Api
-dotnet user-secrets set "Contact:Recipient" "<your address>" --project Portfolio.Api
-dotnet user-secrets set "Contact:Smtp:Host" "smtp.gmail.com" --project Portfolio.Api
-dotnet user-secrets set "Contact:Smtp:Port" "587" --project Portfolio.Api
-dotnet user-secrets set "Contact:Smtp:Security" "StartTls" --project Portfolio.Api
-dotnet user-secrets set "Contact:Smtp:Username" "<account>" --project Portfolio.Api
-dotnet user-secrets set "Contact:Smtp:Password" "<application password>" --project Portfolio.Api
-```
-
-The API does not start without `Contact:Sender`, `Contact:Recipient` and `Contact:Smtp:Host`.
+In `Development` the mails go to Mailpit, which sends nothing: start it with `docker compose up -d mailpit` and read them at `http://localhost:8025`. To send real ones, set `Contact:Sender`, `Contact:Recipient` and the `Contact:Smtp:*` settings (Gmail: `smtp.gmail.com`, `587`, `StartTls`, an application password). The API does not start without the sender, the recipient and the host.
 
 ### Rate limiting
-Requests are limited per client IP with three fixed-window policies: `auth` for `v1/auth/*`, `public` for the anonymous `GET` endpoints and `contact` for the contact form. A request over the limit gets `429 Too Many Requests` as `ProblemDetails`, with a `Retry-After` header. The limits are the `RateLimiting:*` settings above.
+Requests are limited per client IP with three fixed-window policies (`RateLimiting:*`): `auth` for `v1/auth/*`, `public` for the anonymous `GET` endpoints and `contact` for the contact form. Over the limit: `429` as `ProblemDetails` with `Retry-After`.
 
-* **Behind a proxy:** the client IP is the one the API sees. If it is deployed behind a reverse proxy or a PaaS, `ForwardedHeaders` must be configured first; otherwise every visitor shares the proxy IP and the same quota. Pending until the hosting is decided.
-* **Multiple instances:** the counters live in memory, so each instance counts on its own. The queue of the contact form also lives in memory, so the process must keep running between requests (see [Contact form](#contact-form)).
+* **Behind a proxy** (the deployment has one), `ForwardedHeaders` has to be configured first: without it every visitor shares the proxy IP and one quota. Not done yet.
+* **One instance:** the counters and the queue of the contact form live in memory.
 
 ### Database
 The API stores its data in PostgreSQL. The API never changes the schema: it is created by the SQL scripts in [`database/migrations`](./database/migrations), which are plain `CREATE ... IF NOT EXISTS` statements numbered in the order they must run (`001_initial_create.sql`, `002_...`).
@@ -111,9 +86,9 @@ dotnet run --project Portfolio.Api
 The API listens on `http://localhost:5285` (`https://localhost:7012` with the `https` profile). Check it with `GET /health`.
 
 ### API documentation
-In the `Development` environment the API serves its documentation with [Scalar](https://scalar.com) at `/scalar/v1` (for example `http://localhost:5285/scalar/v1`). It describes in business terms what each endpoint does and every response it can return. The raw OpenAPI document is at `/openapi/v1.json`. Neither is served in other environments.
+In the `Development` environment the API serves its documentation with [Scalar](https://scalar.com) at `/scalar/v1` (for example `http://localhost:5285/scalar/v1`). It describes what each endpoint does and every response. The raw OpenAPI document is at `/openapi/v1.json`. Neither is served in other environments.
 
-To try the endpoints that only the owner can use, sign in by opening `http://localhost:5285/v1/auth/github/login` in the browser, which leaves the session in a cookie, then call `POST /v1/auth/refresh` from Scalar in that same browser and paste the access token in its `Bearer` authentication. How it works, also in plain words: [`docs/authentication.md`](./docs/authentication.md).
+To try the endpoints that only the owner can use, sign in by opening `http://localhost:5285/v1/auth/github/login` in the browser, which leaves the session in a cookie, then call `POST /v1/auth/refresh` from Scalar in that same browser and paste the access token in its `Bearer` authentication. How it works: [`docs/authentication.md`](./docs/authentication.md).
 
 ### Build and test
 ```bash
