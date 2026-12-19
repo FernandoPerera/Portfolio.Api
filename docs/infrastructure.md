@@ -32,3 +32,36 @@ The database lives on its disk, so Terraform refuses to destroy the machine or t
 
 ## Disk backups
 Every Sunday, kept for four weeks, within the five backups of Always Free. They are a copy of the whole disk inside Oracle; they do not replace a copy of the database outside it.
+
+## Containers
+Everything about Docker is in [`docker/`](../docker):
+
+| File | Used for |
+|---|---|
+| `compose.local.yaml` | **Local** development: PostgreSQL and Mailpit |
+| `compose.deploy.yaml` | **Deploy**: Caddy, the API and PostgreSQL on the machine |
+| `Dockerfile` | The image of the API |
+
+On the machine only Caddy publishes ports.
+
+- Network `front` (Caddy and API) has a fixed subnet, the one the API trusts in `ForwardedHeaders:KnownNetworks`. Network `back` (API and PostgreSQL) has no way out to the internet.
+- Volumes keep the database, the certificates of Caddy and the Data Protection keys of the API.
+- Public values are written in `compose.deploy.yaml`. The repository is public, so personal data goes in `docker/.env`, from `docker/.env.example`.
+- The scripts of `database/migrations` run only on an empty database: later ones are applied by hand.
+
+## Secrets
+Docker secrets: one file each in `docker/secrets/`, mounted in `/run/secrets` only in the container that needs it. The API reads them as configuration (the file name is the key). They are not encrypted on disk.
+
+Compose mounts each file with the permissions of the host and the API does not run as the owner, so the files are readable and the folder is what closes them to other users:
+
+```bash
+cd docker
+mkdir -m 700 secrets
+openssl rand -hex 32 > secrets/postgres_password
+printf 'Host=postgres;Database=portfolio;Username=portfolio;Password=%s' "$(cat secrets/postgres_password)" > secrets/database_connection_string
+openssl rand -hex 32 > secrets/jwt_signing_key
+touch secrets/github_client_secret secrets/github_activity_token secrets/smtp_password
+chmod 644 secrets/*
+```
+
+Fill in the last three with an editor; an unused one stays empty. PostgreSQL only takes its password when the database is created.
