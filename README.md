@@ -49,6 +49,7 @@ Backend of the portfolio: .NET 10 and C# 14 with Clean Architecture, Tactical DD
 | `GitHubActivity:Token` | Yes | Token to ask the GraphQL API of GitHub for the contributions calendar. A fine-grained token with no permissions is enough for public contributions. Without it `GET /v1/github/activity` answers `503` |
 | `GitHubActivity:Months`, `GitHubActivity:CacheMinutes` | No | Months of activity to return, `6` by default, and how long the answer is kept in memory before asking GitHub again, `60` by default |
 | `AllowedHosts` | No | Host the API answers to. `localhost` by default; set the domain in production |
+| `ForwardedHeaders:KnownNetworks` | No | Networks of the reverse proxy, in CIDR notation (`ForwardedHeaders__KnownNetworks__0`). Only loopback by default |
 
 ```bash
 dotnet user-secrets set "<setting>" "<value>" --project Portfolio.Api
@@ -63,7 +64,7 @@ In `Development` the mails go to Mailpit, which sends nothing: start it with `do
 ### Rate limiting
 Requests are limited per client IP with three fixed-window policies (`RateLimiting:*`): `auth` for `v1/auth/*`, `public` for the anonymous `GET` endpoints and `contact` for the contact form. Over the limit: `429` as `ProblemDetails` with `Retry-After`.
 
-* **Behind a proxy** (the deployment has one), `ForwardedHeaders` has to be configured first: without it every visitor shares the proxy IP and one quota. Not done yet.
+* **Behind a proxy** (the deployment has one), set its network in `ForwardedHeaders:KnownNetworks`: without it every visitor shares the proxy IP and one quota. `X-Forwarded-For` and `X-Forwarded-Proto` are only read from those networks and from loopback.
 * **One instance:** the counters and the queue of the contact form live in memory.
 
 ### Database

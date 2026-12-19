@@ -39,6 +39,7 @@ builder.Services.AddSharedInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAdminAuthorization(builder.Configuration);
 builder.Services.AddAuthShared(builder.Configuration);
+builder.Services.AddProxyHeaders(builder.Configuration);
 builder.Services.AddRateLimiting(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
 
@@ -84,6 +85,7 @@ builder.Services.AddWayOfWorkingDelete();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseRequestLogging();
 app.UseCors();
