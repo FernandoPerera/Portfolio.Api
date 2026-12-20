@@ -6,6 +6,7 @@ Terraform code in [`infra/`](../infra). Why this hosting: ADR 013 in `Portfolio.
 - Credentials come from the `DEFAULT` profile of `~/.oci/config`, never from the repository.
 - The public key `~/.ssh/portfolio_oracle.pub` must exist (`ssh_public_key_path`).
 - Copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and fill it in.
+- The state lives in the bucket `portfolio-terraform-state` (private, with versioning), created by hand because Terraform needs it before anything else. `terraform init` connects to it.
 - `terraform init -backend=false` and `terraform validate` check the code without touching Oracle.
 
 ## Network
