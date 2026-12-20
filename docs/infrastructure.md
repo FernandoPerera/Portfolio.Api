@@ -50,6 +50,14 @@ On the machine only Caddy publishes ports.
 - Public values are written in `compose.deploy.yaml`. The repository is public, so personal data goes in `docker/.env`, from `docker/.env.example`.
 - The scripts of `database/migrations` run only on an empty database: later ones are applied by hand.
 
+## Deployment
+The `Deploy` workflow copies `docker/` and the migrations to `~/portfolio` and runs `docker/deploy.sh`. Once, before the first run:
+
+- **Tailscale:** install it on the machine (`tailscale up`). In its admin console, create the tag `tag:ci` and an OAuth client with the `auth_keys` scope for that tag.
+- **SSH:** a key only for the workflow, with its public part in `~/.ssh/authorized_keys` of `ubuntu`.
+- **Machine:** `~/portfolio/docker/.env` and `~/portfolio/docker/secrets/`, as below.
+- **GitHub:** an environment `production` limited to `main`, with the secrets `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS` (the output of `ssh-keyscan` for the Tailscale address), and the variable `DEPLOY_HOST` (that address).
+
 ## Secrets
 Docker secrets: one file each in `docker/secrets/`, mounted in `/run/secrets` only in the container that needs it. The API reads them as configuration (the file name is the key). They are not encrypted on disk.
 

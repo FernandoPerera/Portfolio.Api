@@ -1,15 +1,8 @@
 name: Publish image
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
-      - ".claudeignore"
-      - ".gitignore"
-      - "LICENSE"
-  workflow_dispatch:
+  release:
+    types: [published]
 
 concurrency:
   group: publish-image
@@ -20,11 +13,20 @@ env:
 jobs:
   build:
     name: Build
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
+      - name: Read the version
+        id: version
+        env:
+          RELEASE: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$RELEASE" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]] || { echo "The tag of the release must look like v1.0.0" >&2; exit 1; }
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
       - name: Download the code
         uses: actions/checkout@v7
 
@@ -38,10 +40,10 @@ jobs:
           file: docker/Dockerfile
           platforms: linux/arm64
           outputs: type=docker,dest=${{ runner.temp }}/image.tar
-          tags: ${{ env.IMAGE }}:${{ github.sha }}
-          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
 
       - name: Keep the image for the next job
         uses: actions/upload-artifact@v7
@@ -74,4 +76,6 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish the image
-        run: docker push "$IMAGE:$GITHUB_SHA"
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: docker push "$IMAGE:$VERSION"
