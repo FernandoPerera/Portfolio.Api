@@ -7,7 +7,7 @@ The API runs with Docker Compose on one machine (ADR 001). Deploying it by hand 
 
 ## Decision
 - A workflow in `Portfolio.Api` deploys, started by hand (`workflow_dispatch`).
-- It runs the tests, builds the `linux/arm64` image on an ARM runner and publishes it to GitHub Container Registry, tagged with the commit.
+- It builds the `linux/arm64` image on an ARM runner and publishes it to GitHub Container Registry, tagged with the commit.
 - The runner joins the Tailscale network of the owner, connects by SSH, copies the Compose files and the migrations, and starts the new image. The deployment succeeds only if `/health` answers.
 - The secrets of the application stay on the machine. GitHub only holds what is needed to get in: the Tailscale credential and the SSH key.
 
@@ -27,4 +27,5 @@ The API runs with Docker Compose on one machine (ADR 001). Deploying it by hand 
 ## Consequences
 - Tailscale is one more account and one more service on the machine. If it is down, we deploy by hand through SSH from the address of the owner.
 - Whoever can run the workflow can control the machine: its credentials live in a GitHub environment limited to `main`.
+- The workflow does not run the tests: every pull request already does. Nothing forces that check to pass before merging, so merging only when it is green is up to us.
 - Going back is deploying the image of an earlier commit. It does not undo database migrations, which are still applied by hand.

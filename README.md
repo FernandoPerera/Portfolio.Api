@@ -97,3 +97,14 @@ dotnet build
 dotnet test
 ```
 The tests that touch the database run against a real PostgreSQL started with Testcontainers, so Docker must be running. They use the scripts of `database/migrations` to create the schema.
+
+---
+## Deploy
+The API runs on one Oracle Cloud machine with Docker Compose. How the infrastructure is set up: [`docs/infrastructure.md`](./docs/infrastructure.md). Why it is deployed this way: [ADR 002](./docs/decisions/002-deploy-from-github-actions.md).
+
+1. Merge to `main`.
+2. In GitHub, go to **Actions → Deploy → Run workflow**, on `main`.
+
+The workflow builds the `linux/arm64` image and publishes it as `ghcr.io/fernandoperera/portfolio-api:<commit>`.
+
+It does not start the image on the machine yet: that job will be added once the machine exists.
