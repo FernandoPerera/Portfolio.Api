@@ -33,10 +33,7 @@ services:
   # API
   # ---------------------------------------------------------------------------
   api:
-    image: portfolio-api:latest
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    image: ghcr.io/fernandoperera/portfolio-api:${IMAGE_TAG:?}
     restart: unless-stopped
     environment:
       AllowedHosts: "api.fperera.dev;localhost"

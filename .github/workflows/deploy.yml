@@ -1,0 +1,70 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to deploy, such as 1.0.0 (empty for the latest release)
+        required: false
+
+concurrency:
+  group: deploy
+
+env:
+  IMAGE: ghcr.io/fernandoperera/portfolio-api
+
+jobs:
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    steps:
+      - name: Download the code
+        uses: actions/checkout@v7
+
+      - name: Choose the version
+        id: image
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${VERSION:-$(gh release view --json tagName --jq .tagName)}
+          version=${version#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Not a version: $version" >&2; exit 1; }
+          docker manifest inspect "$IMAGE:$version" > /dev/null || { echo "No published image for $version" >&2; exit 1; }
+          echo "tag=$version" >> "$GITHUB_OUTPUT"
+          echo "Deploying \`$version\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Join the Tailscale network
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Prepare SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077 && printf '%s\n' "$KEY" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Copy the Compose files and the migrations
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          ssh "ubuntu@$HOST" mkdir -p portfolio
+          rsync --recursive --relative --inplace \
+            docker/compose.deploy.yaml docker/Caddyfile docker/deploy.sh database/migrations \
+            "ubuntu@$HOST:portfolio/"
+
+      - name: Start the image and check its health
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          TAG: ${{ steps.image.outputs.tag }}
+        run: ssh "ubuntu@$HOST" sudo bash portfolio/docker/deploy.sh "$TAG"

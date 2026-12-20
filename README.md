@@ -102,6 +102,5 @@ The tests that touch the database run against a real PostgreSQL started with Tes
 ## Deploy
 The API runs on one Oracle Cloud machine with Docker Compose. How the infrastructure is set up: [`docs/infrastructure.md`](./docs/infrastructure.md). Why it is deployed this way: [ADR 002](./docs/decisions/002-deploy-from-github-actions.md).
 
-Every merge to `main` runs the **Publish image** workflow, which builds the `linux/arm64` image and publishes it as `ghcr.io/fernandoperera/portfolio-api:<commit>`. It can also be run by hand from **Actions**.
-
-The image is not started on the machine yet: that workflow will be added once the machine exists.
+1. **Publish a version:** in GitHub, **Releases → Draft a new release**, with a new tag such as `v1.0.0` on `main`. The **Publish image** workflow publishes `ghcr.io/fernandoperera/portfolio-api:1.0.0`.
+2. **Deploy it:** **Actions → Deploy → Run workflow**. Leave the version empty for the latest release, or write an earlier one to go back.
