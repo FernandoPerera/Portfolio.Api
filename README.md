@@ -105,6 +105,6 @@ The API runs on one Oracle Cloud machine with Docker Compose. How the infrastruc
 1. Merge to `main`.
 2. In GitHub, go to **Actions → Deploy → Run workflow**, on `main`.
 
-The workflow runs the tests, builds the `linux/arm64` image and publishes it as `ghcr.io/fernandoperera/portfolio-api:<commit>`.
+The workflow builds the `linux/arm64` image and publishes it as `ghcr.io/fernandoperera/portfolio-api:<commit>`.
 
 It does not start the image on the machine yet: that job will be added once the machine exists.
