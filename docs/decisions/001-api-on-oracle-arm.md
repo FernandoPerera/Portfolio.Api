@@ -3,7 +3,7 @@
 - **Date:** 2026-12-19
 
 ## Context
-The API and its PostgreSQL database need somewhere to run. It is a personal portfolio with little traffic, so the hosting should cost nothing each month. Web and API must be same-site (ADR 009 of `Portfolio.Frontend`), under `fperera.dev`. The plan so far was Google Cloud (ADR 001 of `Portfolio.Frontend`).
+The API and its PostgreSQL database need somewhere to run. It is a personal portfolio with little traffic, so the hosting should cost nothing each month. Web and API must be same-site (ADR 009 of `Portfolio.Frontend`), under `fperera.dev`.
 
 ## Decision
 - One `VM.Standard.A1.Flex` machine (ARM, 1 OCPU, 6 GB) in `eu-madrid-3`, on a free Oracle Cloud account and only with Always Free resources.
