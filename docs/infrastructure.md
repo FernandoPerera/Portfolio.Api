@@ -1,6 +1,6 @@
 # Infrastructure
 
-Terraform code in [`infra/`](../infra). Why this hosting: ADR 013 in `Portfolio.Frontend`.
+Terraform code in [`infra/`](../infra). Why this hosting: [ADR 001](decisions/001-api-on-oracle-arm.md).
 
 ## Running it
 - Credentials come from the `DEFAULT` profile of `~/.oci/config`, never from the repository.
