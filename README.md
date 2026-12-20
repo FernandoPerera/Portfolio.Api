@@ -25,7 +25,7 @@ Backend of the portfolio: .NET 10 and C# 14 with Clean Architecture, Tactical DD
 
 | Setting | Secret? | Description |
 |---|---|---|
-| `Database:ConnectionString` | Yes | Npgsql connection string of the PostgreSQL database. `appsettings.Development.json` already points to the local one from `docker-compose.yml` |
+| `Database:ConnectionString` | Yes | Npgsql connection string of the PostgreSQL database. `appsettings.Development.json` already points to the local one from `docker/compose.local.yaml` |
 | `Jwt:SigningKey` | Yes | Key used to sign the access tokens |
 | `GitHub:ClientId` | No | Client id of the GitHub OAuth App |
 | `GitHub:ClientSecret` | Yes | Client secret of the GitHub OAuth App |
@@ -49,6 +49,7 @@ Backend of the portfolio: .NET 10 and C# 14 with Clean Architecture, Tactical DD
 | `GitHubActivity:Token` | Yes | Token to ask the GraphQL API of GitHub for the contributions calendar. A fine-grained token with no permissions is enough for public contributions. Without it `GET /v1/github/activity` answers `503` |
 | `GitHubActivity:Months`, `GitHubActivity:CacheMinutes` | No | Months of activity to return, `6` by default, and how long the answer is kept in memory before asking GitHub again, `60` by default |
 | `AllowedHosts` | No | Host the API answers to. `localhost` by default; set the domain in production |
+| `ForwardedHeaders:KnownNetworks` | No | Networks of the reverse proxy, in CIDR notation (`ForwardedHeaders__KnownNetworks__0`). Only loopback by default |
 
 ```bash
 dotnet user-secrets set "<setting>" "<value>" --project Portfolio.Api
@@ -58,21 +59,21 @@ Locally the callback is `http://localhost:5285/v1/auth/github/callback`.
 ### Contact form
 `POST /v1/contact` answers `202 Accepted` and mails the message to the owner afterwards. Nothing is stored: the queue lives in memory, so a message is lost if every attempt fails (an `Error` line is logged) or if the instance stops before sending it. The hosting must keep the process running between requests.
 
-In `Development` the mails go to Mailpit, which sends nothing: start it with `docker compose up -d mailpit` and read them at `http://localhost:8025`. To send real ones, set `Contact:Sender`, `Contact:Recipient` and the `Contact:Smtp:*` settings (Gmail: `smtp.gmail.com`, `587`, `StartTls`, an application password). The API does not start without the sender, the recipient and the host.
+In `Development` the mails go to Mailpit, which sends nothing: start it with `docker compose -f docker/compose.local.yaml up -d mailpit` and read them at `http://localhost:8025`. To send real ones, set `Contact:Sender`, `Contact:Recipient` and the `Contact:Smtp:*` settings (Gmail: `smtp.gmail.com`, `587`, `StartTls`, an application password). The API does not start without the sender, the recipient and the host.
 
 ### Rate limiting
 Requests are limited per client IP with three fixed-window policies (`RateLimiting:*`): `auth` for `v1/auth/*`, `public` for the anonymous `GET` endpoints and `contact` for the contact form. Over the limit: `429` as `ProblemDetails` with `Retry-After`.
 
-* **Behind a proxy** (the deployment has one), `ForwardedHeaders` has to be configured first: without it every visitor shares the proxy IP and one quota. Not done yet.
+* **Behind a proxy** (the deployment has one), set its network in `ForwardedHeaders:KnownNetworks`: without it every visitor shares the proxy IP and one quota. `X-Forwarded-For` and `X-Forwarded-Proto` are only read from those networks and from loopback.
 * **One instance:** the counters and the queue of the contact form live in memory.
 
 ### Database
 The API stores its data in PostgreSQL. The API never changes the schema: it is created by the SQL scripts in [`database/migrations`](./database/migrations), which are plain `CREATE ... IF NOT EXISTS` statements numbered in the order they must run (`001_initial_create.sql`, `002_...`).
 
 ```bash
-docker compose up -d
-docker compose exec -T postgres psql -U portfolio -d portfolio < database/mock-data/001_mock_data.sql
-docker compose exec -T postgres psql -U portfolio -d portfolio < database/mock-data/002_ways_of_working_mock_data.sql
+docker compose -f docker/compose.local.yaml up -d
+docker compose -f docker/compose.local.yaml exec -T postgres psql -U portfolio -d portfolio < database/mock-data/001_mock_data.sql
+docker compose -f docker/compose.local.yaml exec -T postgres psql -U portfolio -d portfolio < database/mock-data/002_ways_of_working_mock_data.sql
 ```
 The first command starts PostgreSQL on `localhost:5432` (user, password and database `portfolio`) and runs the scripts of `database/migrations` when its volume is created. The next ones load sample data (`001`: languages, a profile and a timeline; `002`: ways of working, which needs the languages of `001`) and can be repeated. A script added later does not run on an existing volume: run it with `psql` the same way, or start from scratch with `docker compose down -v`.
 
@@ -80,7 +81,7 @@ When an entity changes, add a new numbered script to `database/migrations`; do n
 
 ### Run
 ```bash
-docker compose up -d
+docker compose -f docker/compose.local.yaml up -d
 dotnet run --project Portfolio.Api
 ```
 The API listens on `http://localhost:5285` (`https://localhost:7012` with the `https` profile). Check it with `GET /health`.

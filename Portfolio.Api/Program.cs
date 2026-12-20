@@ -27,6 +27,7 @@ using Portfolio.Api.WaysOfWorking.Update.Infrastructure.Extensions;
 using Portfolio.Api.WaysOfWorking.UpdateTranslation.Infrastructure.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddSecretFiles();
 
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
@@ -39,6 +40,7 @@ builder.Services.AddSharedInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddAdminAuthorization(builder.Configuration);
 builder.Services.AddAuthShared(builder.Configuration);
+builder.Services.AddProxyHeaders(builder.Configuration);
 builder.Services.AddRateLimiting(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
 
@@ -84,6 +86,7 @@ builder.Services.AddWayOfWorkingDelete();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseRequestLogging();
 app.UseCors();
