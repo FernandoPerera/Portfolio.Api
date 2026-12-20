@@ -7,4 +7,11 @@ terraform {
       version = "~> 10.0"
     }
   }
+
+  backend "oci" {
+    bucket    = "portfolio-terraform-state"
+    namespace = "axkq4uw3dfhs"
+    region    = "eu-madrid-3"
+    key       = "portfolio/terraform.tfstate"
+  }
 }
