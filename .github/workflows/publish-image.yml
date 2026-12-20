@@ -1,39 +1,55 @@
-name: Deploy
+name: Publish image
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - ".claudeignore"
+      - ".gitignore"
+      - "LICENSE"
   workflow_dispatch:
 
 concurrency:
-  group: deploy
+  group: publish-image
 
 env:
   IMAGE: ghcr.io/fernandoperera/portfolio-api
 
 jobs:
-  image:
+  publish:
+    name: Build and publish
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
+      - name: Download the code
+        uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v4
+      - name: Set up Docker
+        uses: docker/setup-buildx-action@v4
 
-      - uses: docker/login-action@v4
+      - name: Sign in to the registry
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: docker/build-push-action@v7
+      - name: Build the image
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/Dockerfile
           platforms: linux/arm64
-          push: true
+          load: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Publish the image
+        run: docker push "$IMAGE:$GITHUB_SHA"
