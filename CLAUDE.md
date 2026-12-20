@@ -16,7 +16,7 @@
 - **Diff & Code Output:** NEVER print code diffs, patch blocks, or full file rewrites in the chat output. Assume code changes are automatically opened and reviewed in the IDE diff viewer.
 - **Fail-Fast Testing:** Run `dotnet test` immediately after code changes to verify compilation and test results.
 - **API contract:** if a story changes the contract (routes, requests, responses or status codes), say that `pnpm api:snapshot` and `pnpm api:types` must be run in `Portfolio.Frontend` (with this API running in `Development`) and the generated types reviewed. Nothing in the CI warns about it.
-- **Decisions:** before changing something decided, read its ADR in `docs/decisions/`; if the change contradicts it, write a new or updated ADR first.
+- **Decisions:** before changing something decided, read its ADR in `docs/decisions/`; if the change contradicts it, write a new or updated ADR first. A new ADR only when there was a real alternative and changing it later is costly.
 - **Notion Board:** Always set the closed user stories to Done in the Notion Board (also in the plan checklist in `docs/planning.md`).
 
 ## Detailed Guidelines (Load ONLY when required by task)
